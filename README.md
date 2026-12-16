@@ -157,6 +157,20 @@ openssl rand -hex 32   # → SESSION_SECRET
 
 ---
 
+### WhatsApp score updates
+Organisers can score a live match by sending a WhatsApp message to the tournament's WhatsApp Business number, e.g. `Match 3: 4, 1, W caught by Nimal, wd`. Gemini reads the message and calls the same tools as the Admin Panel assistant and the MCP server, then replies with a one-line confirmation such as `✅ Updated: Batch 23 - 52/2 (6.3 ov)`.
+
+1. In the [Meta App Dashboard](https://developers.facebook.com/apps), create an app of type **Business** and add the **WhatsApp** product. Note the **Phone number ID**.
+2. Create a permanent token: **Business Settings → System users → Add**, give it the app with `whatsapp_business_messaging`, and generate a token. This is `WHATSAPP_TOKEN`.
+3. Copy **App settings → Basic → App secret** into `WHATSAPP_APP_SECRET`. Every webhook call is checked against it, and calls without a valid signature are refused.
+4. Set `WHATSAPP_VERIFY_TOKEN` to any long random string and `WHATSAPP_ADMIN_NUMBERS` to the organisers' numbers (international format without `+`, comma-separated). Add all variables to Vercel and redeploy.
+5. In **WhatsApp → Configuration → Webhook**, enter the callback URL `https://<your-domain>/api/webhook/whatsapp` and the same verify token, click **Verify and save**, then subscribe to the **messages** field.
+
+Notes:
+- Messages from numbers that aren't in `WHATSAPP_ADMIN_NUMBERS` get "Unauthorized" and change nothing.
+- Each message is handled on its own (no chat memory), so name the match in every message. Deleting teams is not allowed over WhatsApp; use the Admin Panel.
+- With a Meta test number, add each admin's phone as a recipient in **API Setup** first.
+
 ## 4. Deploy to Vercel
 
 1. Push the repo to GitHub, then go to **vercel.com → Add New Project** and import it. The framework is detected automatically.
