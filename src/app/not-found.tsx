@@ -1,16 +1,14 @@
-import { Card } from "@astryxdesign/core/Card";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { Button } from "@astryxdesign/core/Button";
+import { Card, Button } from "@/components/ui/stitch";
 
 export default function NotFound() {
   return (
-    <Card padding={6} className="glass mx-auto mt-10 max-w-md">
-      <EmptyState
-        icon={<span className="display text-5xl text-accent">0 (0)</span>}
-        title="Out for a duck — page not found"
-        description="That page isn't on the scorecard."
-        actions={<Button label="Back to live scores" variant="primary" href="/" />}
-      />
+    <Card className="mx-auto mt-6 flex max-w-md flex-col items-center gap-2 p-8 text-center">
+      <p className="font-headline text-display-lg text-royal-blue nums">0 (0)</p>
+      <h1 className="text-title-lg font-semibold">Out for a duck — page not found</h1>
+      <p className="text-body-md text-muted">That page isn&apos;t on the scorecard.</p>
+      <Button href="/" className="mt-3">
+        Back to Live Score
+      </Button>
     </Card>
   );
 }

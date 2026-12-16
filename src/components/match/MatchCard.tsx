@@ -1,50 +1,40 @@
 "use client";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
-import { Avatar } from "@astryxdesign/core/Avatar";
-import { Text } from "@astryxdesign/core/Text";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Card } from "@astryxdesign/core/Card";
-import { EmptyState as AxEmptyState } from "@astryxdesign/core/EmptyState";
-import { Clock, MapPin } from "lucide-react";
+import Link from "next/link";
 import type { MatchJSON } from "@/lib/types";
-import { chaseLine } from "@/lib/cricket";
+import { chaseLine, teamName } from "@/lib/cricket";
 import { formatTime } from "@/lib/client";
 import { cn } from "@/lib/cn";
-import { StatusBadge } from "./StatusBadge";
+import { site } from "@/lib/site";
+import { Card, StatusPill } from "@/components/ui/stitch";
 
-function TeamRow({ m, side }: { m: MatchJSON; side: "A" | "B" }) {
-  const info = side === "A" ? m.teamAInfo : m.teamBInfo;
-  const id = side === "A" ? m.teamA : m.teamB;
+function Row({ m, id }: { m: MatchJSON; id: string }) {
   const inns = m.innings.filter((i) => i.battingTeam === id);
   const cur = m.innings[m.currentInnings];
   const batting = m.status === "live" && cur?.battingTeam === id && !cur.completed;
+  const won = m.status === "completed" && m.winner === id;
   const lost = m.status === "completed" && m.winner && m.winner !== id;
   return (
-    <div className={cn("flex items-center gap-3 transition-opacity", lost && "opacity-55")}>
-      <Avatar name={info?.name ?? "Team"} size="md" shape="rounded" tooltip={false} />
-      <span className="min-w-0 flex-1">
-        <Text weight="semibold" maxLines={1} color={batting ? "accent" : "primary"}>
-          {info?.name}
-        </Text>
+    <div className="flex items-center justify-between gap-3">
+      <span className={cn("flex min-w-0 items-center gap-1.5 truncate text-title-lg font-semibold", batting || won ? "text-royal-blue" : lost ? "text-muted" : "text-ink")}>
+        {teamName(m, id)}
+        {batting && <span className="h-2 w-2 shrink-0 rounded-full bg-turf-green" title="Batting" />}
       </span>
-      {inns.length > 0 ? (
-        inns.map((i, k) => (
-          <span key={k} className="flex items-baseline gap-1.5">
-            <span key={`${i.runs}-${i.wickets}`} className="display animate-score-pop inline-block text-xl">
-              {i.runs}/{i.wickets}
-            </span>
-            <Text type="supporting" color="secondary">({i.overs})</Text>
-          </span>
-        ))
-      ) : m.status !== "scheduled" ? (
-        <Text type="supporting" color="secondary">Yet to bat</Text>
-      ) : null}
+      {inns.map((i, k) => (
+        <span key={k} className={cn("shrink-0 font-headline text-headline-md nums", batting || won ? "text-royal-blue" : lost ? "text-muted" : "text-ink")}>
+          <span key={`${i.runs}/${i.wickets}`} className="inline-block animate-score-pop">
+            {i.runs}/{i.wickets}
+          </span>{" "}
+          <span className="font-body text-body-sm font-normal text-muted">({i.overs})</span>
+        </span>
+      ))}
     </div>
   );
 }
 
+/** Team Clashes card (Stitch): live, upcoming and result variants. */
 export function MatchCard({ m }: { m: MatchJSON }) {
   const inn = m.innings[m.currentInnings];
+  const started = m.innings.length > 0;
   const footer =
     m.status === "completed" || m.status === "abandoned"
       ? m.result || m.summary
@@ -52,64 +42,34 @@ export function MatchCard({ m }: { m: MatchJSON }) {
         ? chaseLine(inn, m.oversPerInnings) || m.summary || (inn ? `CRR ${inn.runRate.toFixed(2)}` : "Starting soon")
         : m.status === "innings_break"
           ? m.summary
-          : m.summary;
-  const live = m.status === "live" || m.status === "innings_break";
+          : `${formatTime(m.startTime)} • ${m.oversPerInnings} Overs`;
 
   return (
-    <ClickableCard
-      href={`/matches/${m._id}`}
-      label={`${m.teamAInfo?.name} vs ${m.teamBInfo?.name}`}
-      padding={0}
-      elevation={live ? "med" : "low"}
-      className={cn("glass overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg", live && "ring-1 ring-error")}
-    >
-      <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
-        <Text type="supporting" color="secondary" maxLines={1}>{m.title}</Text>
-        <StatusBadge status={m.status} />
+    <Card as="article" className={cn("flex flex-col gap-4 p-6 transition-shadow duration-200 hover:shadow-md", m.status === "live" && "border-turf-green")}>
+      <div className="flex items-center justify-between gap-2">
+        <StatusPill status={m.status} suffix={m.title} />
+        <span className="truncate text-body-sm text-muted">{m.venue || site.event.venue}</span>
       </div>
-      <div className="flex flex-col gap-3 px-4 pb-4 pt-1">
-        <TeamRow m={m} side="A" />
-        <TeamRow m={m} side="B" />
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-muted/50 px-4 py-2.5">
-        {footer && (
-          <span className={cn("text-xs font-semibold", m.status === "live" ? "text-error" : m.status === "completed" ? "text-success" : "text-secondary")}>
-            {footer}
-          </span>
-        )}
-        <span className="ml-auto flex items-center gap-3 text-xs text-secondary">
-          {m.status === "scheduled" && (
-            <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
-              {formatTime(m.startTime)}
-            </span>
-          )}
-          <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" />
-            {m.venue}
-          </span>
-        </span>
-      </div>
-    </ClickableCard>
-  );
-}
 
-export function MatchCardSkeleton() {
-  return (
-    <Card padding={4} className="glass">
-      <div className="flex flex-col gap-3">
-        <Skeleton height={14} width="40%" index={0} />
-        <Skeleton height={36} index={1} />
-        <Skeleton height={36} index={2} />
-      </div>
-    </Card>
-  );
-}
+      {started ? (
+        <div className="flex flex-col gap-2">
+          <Row m={m} id={m.innings[0].battingTeam} />
+          <Row m={m} id={m.innings[0].bowlingTeam} />
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2 py-2">
+          <span className="min-w-0 truncate text-title-lg font-semibold text-ink">{m.teamAInfo?.name}</span>
+          <span className="shrink-0 rounded-sm bg-subtle px-2 py-0.5 text-label-sm font-semibold text-muted">VS</span>
+          <span className="min-w-0 truncate text-right text-title-lg font-semibold text-ink">{m.teamBInfo?.name}</span>
+        </div>
+      )}
 
-export function EmptyState({ icon: Icon, title, text, children }: { icon: React.ComponentType<{ className?: string }>; title: string; text?: string; children?: React.ReactNode }) {
-  return (
-    <Card padding={6} className="glass animate-fade-up">
-      <AxEmptyState title={title} description={text} icon={<Icon className="h-10 w-10 text-secondary" />} actions={children} />
+      <div className="flex items-center justify-between gap-2 border-t border-outline pt-2">
+        <span className={cn("text-body-sm font-medium", m.status === "live" ? "text-turf-text" : m.status === "completed" ? "text-royal-blue" : "text-muted")}>{footer}</span>
+        <Link href={`/matches/${m._id}`} className="shrink-0 rounded-lg bg-royal-blue px-3 py-1.5 text-label-sm font-semibold text-white transition-colors hover:bg-sky-blue">
+          {m.status === "scheduled" ? "Match info" : "Open Scorecard"}
+        </Link>
+      </div>
     </Card>
   );
 }

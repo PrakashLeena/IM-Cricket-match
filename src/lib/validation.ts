@@ -9,6 +9,18 @@ export const playerInput = z.object({
   role: z.enum(PLAYER_ROLES),
 });
 
+/**
+ * Captain email: any valid address on any domain. Gmail (@gmail.com / @googlemail.com),
+ * university (@kln.ac.lk, @stu.kln.ac.lk) and other personal providers are all accepted —
+ * there is deliberately NO institutional-domain restriction. Stored lower-cased so OTP
+ * lookups and "manage team" sign-in match regardless of how the captain typed it.
+ */
+export const captainEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ message: "enter a valid email address (Gmail is fine)" }));
+
 const phone = z
   .string()
   .trim()
@@ -24,7 +36,7 @@ export const teamRegistration = z.object({
   name: z.string().trim().min(2).max(60),
   shortName: z.string().trim().max(5).optional().or(z.literal("")),
   captainName: z.string().trim().min(2).max(60),
-  email: z.string().trim().toLowerCase().email(),
+  email: captainEmail,
   phone,
   players: squad,
 });
@@ -42,11 +54,11 @@ export const teamUpdate = z
 
 export const adminTeamUpdate = teamUpdate.extend({
   status: z.enum(TEAM_STATUSES).optional(),
-  email: z.string().trim().toLowerCase().email().optional(),
+  email: captainEmail.optional(),
 });
 
-export const emailOnly = z.object({ email: z.string().trim().toLowerCase().email() });
-export const otpVerify = z.object({ email: z.string().trim().toLowerCase().email(), code: z.string().regex(/^\d{6}$/, "enter the 6-digit code") });
+export const emailOnly = z.object({ email: captainEmail });
+export const otpVerify = z.object({ email: captainEmail, code: z.string().regex(/^\d{6}$/, "enter the 6-digit code") });
 
 export const matchCreate = z.object({
   teamA: objectId,

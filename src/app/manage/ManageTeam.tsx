@@ -3,22 +3,12 @@ import { useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 import { LogOut, Mail, Shield } from "lucide-react";
 import { signInWithPopup, signOut } from "firebase/auth";
-import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@astryxdesign/core/Icon";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Badge } from "@astryxdesign/core/Badge";
-import { Spinner } from "@astryxdesign/core/Spinner";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { Divider } from "@astryxdesign/core/Divider";
 import { api } from "@/lib/client";
 import { firebaseAuth, firebaseConfigured, googleProvider } from "@/lib/firebase/client";
 import type { TeamJSON } from "@/lib/types";
-import { Alert, OtpInput } from "@/components/forms/SquadEditor";
+import { OtpInput } from "@/components/forms/SquadEditor";
 import { TeamEditor, type TeamPatch } from "@/components/forms/TeamEditor";
-import { EmptyState } from "@/components/match/MatchCard";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Alert, Button, Card, EmptyState, Field, Input, PageTitle, Pill, Spinner } from "@/components/ui/stitch";
 
 type Session = { kind: "otp"; token: string } | { kind: "google" };
 
@@ -113,65 +103,78 @@ export function ManageTeam() {
 
   if (!session) {
     return (
-      <div className="mx-auto flex max-w-md flex-col gap-6">
-        <PageHeader eyebrow="Captains" title="Manage your team" description="Verify the captain email you registered with to edit players or delete the team." />
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+        <PageTitle eyebrow={<Pill tone="blue">Captains</Pill>} title="Manage Your Team" subtitle="Verify the captain email you registered with to edit players or delete the team." />
         {error && <Alert>{error}</Alert>}
-        <Card padding={5} className="glass animate-fade-up">
-          <div className="flex flex-col gap-4">
-            {stage === "email" ? (
-              <form onSubmit={sendCode} className="flex flex-col gap-4">
-                <TextInput label="Captain email" type="email" isRequired value={email} onChange={setEmail} autoComplete="email" inputMode="email" startIcon={<Icon icon={Mail} />} />
-                <Button type="submit" label="Email me a code" variant="primary" width="100%" isLoading={busy} />
-              </form>
-            ) : (
-              <form onSubmit={verify} className="flex flex-col gap-4">
-                <Text>
-                  Enter the code sent to <b>{email}</b>
-                </Text>
-                <OtpInput value={code} onChange={setCode} disabled={busy} />
-                <Button type="submit" label="Verify" variant="primary" width="100%" isLoading={busy} isDisabled={code.length !== 6} />
-                <Button label="Use a different email" variant="ghost" width="100%" onClick={() => setStage("email")} />
-              </form>
-            )}
-            {firebaseConfigured && (
-              <>
-                <div className="flex items-center gap-3">
-                  <span className="flex-1"><Divider /></span>
-                  <Text type="supporting" color="secondary">or</Text>
-                  <span className="flex-1"><Divider /></span>
-                </div>
-                <Button label="Continue with Google" variant="secondary" width="100%" icon={<GoogleMark />} onClick={google} />
-              </>
-            )}
-          </div>
+        <Card className="flex animate-surface-enter flex-col gap-4 p-6">
+          {stage === "email" ? (
+            <form onSubmit={sendCode} className="flex flex-col gap-4">
+              <Field label="Captain email" required hint="Gmail and other email providers are supported.">
+                <Input type="email" required inputMode="email" autoComplete="email" placeholder="yourname@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
+              <Button type="submit" block loading={busy} icon={<Mail className="h-4 w-4" />}>
+                Email me a code
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={verify} className="flex flex-col gap-4">
+              <p className="text-body-md text-muted">
+                Enter the code sent to <b className="text-ink">{email}</b>
+              </p>
+              <OtpInput value={code} onChange={setCode} disabled={busy} />
+              <Button type="submit" block loading={busy} disabled={code.length !== 6}>
+                Verify
+              </Button>
+              <Button variant="ghost" block onClick={() => setStage("email")}>
+                Use a different email
+              </Button>
+            </form>
+          )}
+          {firebaseConfigured && (
+            <>
+              <div className="flex items-center gap-3 text-body-sm text-muted">
+                <span className="h-px flex-1 bg-outline" /> or <span className="h-px flex-1 bg-outline" />
+              </div>
+              <Button variant="secondary" block icon={<GoogleMark />} onClick={google}>
+                Continue with Google
+              </Button>
+            </>
+          )}
         </Card>
-        <Text color="secondary" justify="center" display="block">
-          Not registered yet? <a href="/register" className="font-semibold text-accent">Register a team</a>
-        </Text>
+        <p className="text-center text-body-md text-muted">
+          Not registered yet?{" "}
+          <a href="/register" className="font-semibold text-royal-blue hover:text-sky-blue">
+            Register a team
+          </a>
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <PageHeader
-        eyebrow="Captain area"
-        title="Your teams"
-        description={`Signed in as ${data?.email ?? email}`}
-        actions={<Button label="Sign out" variant="secondary" icon={<Icon icon={LogOut} />} onClick={logout} />}
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageTitle
+        eyebrow={<Pill tone="blue">Captain area</Pill>}
+        title="Your Teams"
+        subtitle={`Signed in as ${data?.email ?? email}`}
+        actions={
+          <Button variant="secondary" icon={<LogOut className="h-4 w-4" />} onClick={logout}>
+            Sign out
+          </Button>
+        }
       />
       {notice && <Alert kind="success">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
       {!teams ? (
-        <span className="grid place-items-center py-10"><Spinner size="lg" /></span>
+        <Spinner className="py-10" />
       ) : !teams.length ? (
         <EmptyState icon={Shield} title="No teams linked to this email" />
       ) : (
         teams.map((t) => (
-          <Card key={t._id} padding={5} className="glass animate-fade-up">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <Heading level={2}>{t.name}</Heading>
-              <Badge variant={t.status === "approved" ? "success" : t.status === "pending" ? "warning" : "error"} label={t.status} />
+          <Card key={t._id} className="flex animate-surface-enter flex-col gap-4 p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-outline pb-2">
+              <h2 className="font-headline text-headline-md text-royal-blue">{t.name}</h2>
+              <Pill tone={t.status === "approved" ? "live" : t.status === "pending" ? "gold" : "danger"}>{t.status}</Pill>
             </div>
             <TeamEditor
               team={t}

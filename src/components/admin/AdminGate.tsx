@@ -1,20 +1,11 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
-import { LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@astryxdesign/core/Icon";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Spinner } from "@astryxdesign/core/Spinner";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { Divider } from "@astryxdesign/core/Divider";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { LogOut, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { Alert, Button, Card, Field, Input } from "@/components/ui/stitch";
 import { api } from "@/lib/client";
 import { firebaseAuth, firebaseConfigured, googleProvider } from "@/lib/firebase/client";
-import { Alert } from "@/components/forms/SquadEditor";
 
 interface AdminCtx {
   user: User;
@@ -66,24 +57,28 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => void signOut(firebaseAuth()), []);
 
   if (!firebaseConfigured)
-    return <Alert>Firebase is not configured. Set the NEXT_PUBLIC_FIREBASE_* variables to enable the admin panel.</Alert>;
+    return <Alert>Firebase is not configured. Set the NEXT_PUBLIC_FIREBASE_* variables to enable the Admin Panel.</Alert>;
 
   if (user === undefined || (user && !state))
     return (
-      <span className="grid place-items-center py-24">
-        <Spinner size="xl" label="Checking access…" />
+      <span role="status" className="flex items-center justify-center gap-2 py-24 text-body-md text-muted">
+        <Loader2 className="h-5 w-5 animate-spin text-royal-blue" /> Checking access…
       </span>
     );
 
   if (user && state && !state.ok)
     return (
-      <Card padding={6} className="glass mx-auto mt-8 max-w-md animate-fade-up">
-        <EmptyState
-          icon={<ShieldAlert className="h-10 w-10 text-error" />}
-          title="Access denied"
-          description={`${user.email} — ${state.error}`}
-          actions={<Button label="Use another account" variant="secondary" icon={<Icon icon={LogOut} />} onClick={logout} />}
-        />
+      <Card className="mx-auto mt-6 flex w-full max-w-md animate-surface-enter flex-col items-center gap-3 p-8 text-center">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-danger-tint text-danger">
+          <ShieldAlert className="h-6 w-6" />
+        </span>
+        <h1 className="font-headline text-headline-lg text-royal-blue">Access denied</h1>
+        <p className="text-body-md text-muted">
+          {user.email} — {state.error}
+        </p>
+        <Button variant="secondary" icon={<LogOut className="h-4 w-4" />} onClick={logout}>
+          Use another account
+        </Button>
       </Card>
     );
 
@@ -100,33 +95,37 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       }
     };
     return (
-      <div className="mx-auto mt-4 flex max-w-sm flex-col gap-5 animate-fade-up">
+      <div className="mx-auto flex w-full max-w-sm animate-surface-enter flex-col gap-5 pt-2">
         <div className="flex flex-col items-center gap-3 text-center">
           <BrandLogo size={72} />
-          <Heading level={1}>Admin sign in</Heading>
-          <Text color="secondary">Authorised organisers only</Text>
+          <h1 className="font-headline text-display-sm text-royal-blue">Admin Panel</h1>
+          <p className="text-body-md text-muted">Authorised organisers only</p>
         </div>
         {error && <Alert>{error}</Alert>}
-        <Card padding={5} className="glass">
-          <div className="flex flex-col gap-4">
-            <Button label="Continue with Google" variant="secondary" width="100%" isLoading={busy} onClick={() => run(() => signInWithPopup(firebaseAuth(), googleProvider()))} />
-            <div className="flex items-center gap-3">
-              <span className="flex-1"><Divider /></span>
-              <Text type="supporting" color="secondary">or</Text>
-              <span className="flex-1"><Divider /></span>
-            </div>
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                run(() => signInWithEmailAndPassword(firebaseAuth(), form.email, form.password));
-              }}
-            >
-              <TextInput label="Email" type="email" isRequired value={form.email} onChange={(v) => setForm({ ...form, email: v })} autoComplete="email" />
-              <TextInput label="Password" type="password" isRequired value={form.password} onChange={(v) => setForm({ ...form, password: v })} autoComplete="current-password" />
-              <Button type="submit" label="Sign in" variant="primary" width="100%" isLoading={busy} icon={<Icon icon={ShieldCheck} />} />
-            </form>
+        <Card className="flex flex-col gap-4 p-6">
+          <Button variant="secondary" block loading={busy} onClick={() => run(() => signInWithPopup(firebaseAuth(), googleProvider()))}>
+            Continue with Google
+          </Button>
+          <div className="flex items-center gap-3 text-body-sm text-muted">
+            <span className="h-px flex-1 bg-outline" /> or <span className="h-px flex-1 bg-outline" />
           </div>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(() => signInWithEmailAndPassword(firebaseAuth(), form.email, form.password));
+            }}
+          >
+            <Field label="Email">
+              <Input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </Field>
+            <Field label="Password">
+              <Input type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            </Field>
+            <Button type="submit" block loading={busy} icon={<ShieldCheck className="h-4 w-4" />}>
+              Sign in
+            </Button>
+          </form>
         </Card>
       </div>
     );

@@ -1,15 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Save, Trash2 } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@astryxdesign/core/Icon";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { Selector } from "@astryxdesign/core/Selector";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Divider } from "@astryxdesign/core/Divider";
 import type { TeamJSON } from "@/lib/types";
 import { TEAM_STATUSES, type TeamStatus } from "@/lib/site";
-import { Alert, SquadEditor, type PlayerDraft } from "./SquadEditor";
+import { Alert, Button, Field, Input, Select } from "@/components/ui/stitch";
+import { SquadEditor, type PlayerDraft } from "./SquadEditor";
 
 export interface TeamPatch {
   name: string;
@@ -56,27 +52,40 @@ export function TeamEditor({ team, admin, onSave, onDelete }: { team: TeamJSON; 
   return (
     <form onSubmit={save} className="flex flex-col gap-4">
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
-        <TextInput label="Team name" isRequired value={f.name} onChange={(v) => setF({ ...f, name: v })} />
-        <TextInput label="Short name" value={f.shortName} onChange={(v) => setF({ ...f, shortName: v.slice(0, 5) })} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_10rem]">
+        <Field label="Team name" required>
+          <Input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        </Field>
+        <Field label="Short name">
+          <Input maxLength={5} className="uppercase placeholder:normal-case" value={f.shortName} onChange={(e) => setF({ ...f, shortName: e.target.value.slice(0, 5) })} />
+        </Field>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextInput label="Captain" isRequired value={f.captainName} onChange={(v) => setF({ ...f, captainName: v })} />
-        <TextInput label="Phone" type="tel" isRequired value={f.phone} onChange={(v) => setF({ ...f, phone: v })} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Field label="Captain" required>
+          <Input required value={f.captainName} onChange={(e) => setF({ ...f, captainName: e.target.value })} />
+        </Field>
+        <Field label="Phone" required>
+          <Input required type="tel" className="nums" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+        </Field>
       </div>
       {admin && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextInput label="Captain email" value={team.email ?? ""} isReadOnly />
-          <Selector label="Status" value={f.status} onChange={(v) => v && setF({ ...f, status: v as TeamStatus })} options={TEAM_STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Field label="Captain email">
+            <Input value={team.email ?? ""} readOnly className="bg-subtle" />
+          </Field>
+          <Field label="Status">
+            <Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as TeamStatus })} options={TEAM_STATUSES.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} />
+          </Field>
         </div>
       )}
-      <SquadEditor players={players} onChange={setPlayers} />
-      <Divider />
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" label="Save changes" variant="primary" isLoading={busy === "save"} icon={<Icon icon={Save} />} />
-        <span className="ml-auto">
-          <Button label="Delete team" variant="destructive" icon={<Icon icon={Trash2} />} onClick={() => setConfirm(true)} />
-        </span>
+      <SquadEditor players={players} onChange={setPlayers} bare />
+      <div className="flex flex-wrap items-center gap-2 border-t border-outline pt-4">
+        <Button type="submit" loading={busy === "save"} icon={<Save className="h-4 w-4" />}>
+          Save changes
+        </Button>
+        <Button variant="danger" className="ml-auto" icon={<Trash2 className="h-4 w-4" />} onClick={() => setConfirm(true)}>
+          Delete team
+        </Button>
       </div>
       <AlertDialog
         isOpen={confirm}

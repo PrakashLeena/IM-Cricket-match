@@ -1,26 +1,13 @@
 "use client";
 import { useState } from "react";
 import useSWR from "swr";
-import { Pencil, Plus, Radio, Trash2, X } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Icon } from "@astryxdesign/core/Icon";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Spinner } from "@astryxdesign/core/Spinner";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { NumberInput } from "@astryxdesign/core/NumberInput";
-import { Selector } from "@astryxdesign/core/Selector";
-import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
+import { CalendarDays, Pencil, Plus, Radio, Trash2, X } from "lucide-react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { formatTime, useMatches } from "@/lib/client";
 import { cn } from "@/lib/cn";
 import { MATCH_STATUSES, site } from "@/lib/site";
 import type { MatchJSON, TeamJSON } from "@/lib/types";
-import { Alert } from "@/components/forms/SquadEditor";
-import { StatusBadge } from "@/components/match/StatusBadge";
+import { Alert, Button, Card, EmptyState, Field, Input, Select, Spinner, StatusPill } from "@/components/ui/stitch";
 import { useAdmin } from "./AdminGate";
 
 const toLocalInput = (iso: string) => {
@@ -35,10 +22,10 @@ function MatchForm({ teams, match, onDone }: { teams: TeamJSON[]; match?: MatchJ
     teamA: match?.teamA ?? "",
     teamB: match?.teamB ?? "",
     title: match?.title ?? "",
-    venue: match?.venue ?? "Main Ground",
+    venue: match?.venue ?? site.event.venue,
     startTime: match ? toLocalInput(match.startTime) : "",
-    oversPerInnings: match?.oversPerInnings ?? site.defaultOvers,
-    playersPerSide: match?.playersPerSide ?? 11,
+    oversPerInnings: String(match?.oversPerInnings ?? site.defaultOvers),
+    playersPerSide: String(match?.playersPerSide ?? 11),
     status: match?.status ?? "scheduled",
     tossWinner: match?.toss.winner ?? "",
     tossDecision: match?.toss.decision ?? "bat",
@@ -46,13 +33,11 @@ function MatchForm({ teams, match, onDone }: { teams: TeamJSON[]; match?: MatchJ
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const teamOptions = teams
-    .filter((t) => t.status !== "rejected")
-    .map((t) => ({ value: t._id, label: t.name, description: t.status === "pending" ? "Pending approval" : undefined }));
+  const teamOptions = teams.filter((t) => t.status !== "rejected").map((t) => ({ value: t._id, label: `${t.name}${t.status === "pending" ? " (pending)" : ""}` }));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!f.startTime) return setError("Pick a start time.");
     setBusy(true);
     setError("");
     try {
@@ -82,42 +67,64 @@ function MatchForm({ teams, match, onDone }: { teams: TeamJSON[]; match?: MatchJ
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {error && <Alert>{error}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Selector label="Team A" isRequired hasSearch isDisabled={!!match} value={f.teamA || undefined} onChange={(v) => setF({ ...f, teamA: v ?? "" })} options={teamOptions} placeholder="Select team…" />
-        <Selector label="Team B" isRequired hasSearch isDisabled={!!match} value={f.teamB || undefined} onChange={(v) => setF({ ...f, teamB: v ?? "" })} options={teamOptions.filter((o) => o.value !== f.teamA)} placeholder="Select team…" />
-        <TextInput label="Title" isOptional placeholder="Match 1 / Final" value={f.title} onChange={(v) => setF({ ...f, title: v })} />
-        <TextInput label="Venue" value={f.venue} onChange={(v) => setF({ ...f, venue: v })} />
-        <DateTimeInput label="Start time" isRequired value={(f.startTime || undefined) as ISODateTimeString | undefined} onChange={(v) => setF({ ...f, startTime: v ?? "" })} timeOptionInterval={15} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Field label="Team A" required>
+          <Select required disabled={!!match} value={f.teamA} onChange={set("teamA")} options={teamOptions} placeholder="Select team…" />
+        </Field>
+        <Field label="Team B" required>
+          <Select required disabled={!!match} value={f.teamB} onChange={set("teamB")} options={teamOptions.filter((o) => o.value !== f.teamA)} placeholder="Select team…" />
+        </Field>
+        <Field label="Title">
+          <Input placeholder="Match 05 / Final" value={f.title} onChange={set("title")} />
+        </Field>
+        <Field label="Venue">
+          <Input value={f.venue} onChange={set("venue")} />
+        </Field>
+        <Field label="Start time" required>
+          <Input type="datetime-local" required value={f.startTime} onChange={set("startTime")} className="nums" />
+        </Field>
         <div className="grid grid-cols-2 gap-3">
-          <NumberInput label="Overs" value={f.oversPerInnings} onChange={(v) => setF({ ...f, oversPerInnings: v })} min={1} max={50} isIntegerOnly hasNumberSteppers />
-          <NumberInput label="Players/side" value={f.playersPerSide} onChange={(v) => setF({ ...f, playersPerSide: v })} min={2} max={11} isIntegerOnly hasNumberSteppers />
+          <Field label="Overs">
+            <Input type="number" min={1} max={50} required value={f.oversPerInnings} onChange={set("oversPerInnings")} className="nums" />
+          </Field>
+          <Field label="Players / side">
+            <Input type="number" min={2} max={11} required value={f.playersPerSide} onChange={set("playersPerSide")} className="nums" />
+          </Field>
         </div>
         {match && (
           <>
-            <Selector label="Status" value={f.status} onChange={(v) => v && setF({ ...f, status: v as MatchJSON["status"] })} options={MATCH_STATUSES.map((s) => ({ value: s, label: label(s) }))} />
+            <Field label="Status">
+              <Select value={f.status} onChange={set("status")} options={MATCH_STATUSES.map((s) => ({ value: s, label: label(s) }))} />
+            </Field>
             <div className="grid grid-cols-2 gap-3">
-              <Selector
-                label="Toss winner"
-                isOptional
-                hasClear
-                value={f.tossWinner || null}
-                onChange={(v) => setF({ ...f, tossWinner: v ?? "" })}
-                options={[
-                  { value: match.teamA, label: match.teamAInfo?.name ?? "Team A" },
-                  { value: match.teamB, label: match.teamBInfo?.name ?? "Team B" },
-                ]}
-              />
-              <Selector label="Chose to" value={f.tossDecision} onChange={(v) => v && setF({ ...f, tossDecision: v as "bat" | "bowl" })} options={[{ value: "bat", label: "Bat" }, { value: "bowl", label: "Bowl" }]} />
+              <Field label="Toss winner">
+                <Select
+                  value={f.tossWinner}
+                  onChange={set("tossWinner")}
+                  placeholder="—"
+                  options={[
+                    { value: match.teamA, label: match.teamAInfo?.name ?? "Team A" },
+                    { value: match.teamB, label: match.teamBInfo?.name ?? "Team B" },
+                  ]}
+                />
+              </Field>
+              <Field label="Elected to">
+                <Select value={f.tossDecision} onChange={set("tossDecision")} options={[{ value: "bat", label: "Bat" }, { value: "bowl", label: "Field" }]} />
+              </Field>
             </div>
-            <span className="sm:col-span-2">
-              <TextInput label="Result text" isOptional description="Overrides the automatically calculated result." value={f.result} onChange={(v) => setF({ ...f, result: v })} />
-            </span>
+            <Field label="Result text" hint="Optional — overrides the automatically calculated result." className="md:col-span-2">
+              <Input value={f.result} onChange={set("result")} />
+            </Field>
           </>
         )}
       </div>
       <div className="flex gap-2">
-        <Button type="submit" label={match ? "Save match" : "Create match"} variant="primary" isLoading={busy} />
-        <Button label="Cancel" variant="ghost" onClick={onDone} />
+        <Button type="submit" loading={busy}>
+          {match ? "Save match" : "Create match"}
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
       </div>
     </form>
   );
@@ -132,7 +139,6 @@ export function MatchesAdmin() {
   const [deleting, setDeleting] = useState(false);
   const teams = teamData?.teams ?? [];
   const matches = data?.matches ?? [];
-
   const done = () => {
     setEditing(null);
     mutate();
@@ -141,50 +147,60 @@ export function MatchesAdmin() {
   return (
     <div className="flex flex-col gap-4">
       {editing === "new" ? (
-        <Card padding={5} className="glass animate-fade-up">
-          <div className="mb-4 flex items-center justify-between">
-            <Heading level={2}>New match clash</Heading>
-            <IconButton label="Close" variant="ghost" icon={<Icon icon={X} />} onClick={() => setEditing(null)} />
+        <Card className="flex animate-surface-enter flex-col gap-4 p-6">
+          <div className="flex items-center justify-between border-b border-outline pb-1">
+            <h2 className="font-headline text-headline-md text-royal-blue">New Match Clash</h2>
+            <button type="button" aria-label="Close" onClick={() => setEditing(null)} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-subtle">
+              <X className="h-4 w-4" />
+            </button>
           </div>
           <MatchForm teams={teams} onDone={done} />
         </Card>
       ) : (
-        <span>
-          <Button label="Schedule match" variant="primary" icon={<Icon icon={Plus} />} onClick={() => setEditing("new")} />
-        </span>
+        <div>
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing("new")}>
+            Schedule match
+          </Button>
+        </div>
       )}
-      {isLoading && <span className="grid place-items-center py-8"><Spinner size="lg" /></span>}
+      {isLoading && <Spinner className="py-8" />}
       <div className="stagger flex flex-col gap-3">
         {matches.map((m) => (
-          <Card key={m._id} padding={0} className={cn("glass overflow-hidden transition-shadow hover:shadow-md", m.status === "live" && "ring-1 ring-error")}>
-            <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+          <Card as="article" key={m._id} className={cn("overflow-hidden", m.status === "live" && "border-turf-green")}>
+            <div className="flex flex-wrap items-center gap-3 p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex items-center gap-2">
-                  <StatusBadge status={m.status} />
-                  <Text type="supporting" color="secondary" maxLines={1}>{m.title} · {formatTime(m.startTime)} · {m.venue}</Text>
+                <span className="flex flex-wrap items-center gap-2">
+                  <StatusPill status={m.status} suffix={m.title} />
+                  <span className="truncate text-body-sm text-muted">
+                    {formatTime(m.startTime)} • {m.venue}
+                  </span>
                 </span>
-                <Text weight="semibold" maxLines={1}>{m.teamAInfo?.name} vs {m.teamBInfo?.name}</Text>
-                <Text type="supporting" color="secondary" maxLines={1}>
-                  {m.innings.map((i) => `${i.runs}/${i.wickets} (${i.overs})`).join("  ·  ") || "Not started"} {m.result && `— ${m.result}`}
-                </Text>
+                <span className="truncate text-title-lg font-semibold text-royal-blue">
+                  {m.teamAInfo?.name} vs {m.teamBInfo?.name}
+                </span>
+                <span className="truncate text-body-sm text-muted nums">
+                  {m.innings.map((i) => `${i.runs}/${i.wickets} (${i.overs})`).join("  •  ") || "Not started"} {m.result && `— ${m.result}`}
+                </span>
               </div>
-              <Button label="Score" variant="primary" size="sm" href={`/admin/matches/${m._id}`} icon={<Icon icon={Radio} />} />
-              <IconButton label="Edit match" tooltip="Edit" variant="secondary" size="sm" icon={<Icon icon={Pencil} />} onClick={() => setEditing(editing === m._id ? null : m._id)} />
-              <IconButton label="Delete match" tooltip="Delete" variant="secondary" size="sm" icon={<Icon icon={Trash2} />} onClick={() => setToDelete(m)} />
+              <Button size="sm" href={`/admin/matches/${m._id}`} icon={<Radio className="h-4 w-4" />}>
+                Score
+              </Button>
+              <Button size="sm" variant="secondary" aria-label="Edit match" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(editing === m._id ? null : m._id)}>
+                Edit
+              </Button>
+              <button type="button" aria-label="Delete match" onClick={() => setToDelete(m)} className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-danger-tint hover:text-danger">
+                <Trash2 className="h-4 w-4" />
+              </button>
             </div>
             {editing === m._id && (
-              <div className="border-t border-border p-4 animate-fade-up">
+              <div className="animate-surface-enter border-t border-outline p-4 md:p-6">
                 <MatchForm teams={teams} match={m} onDone={done} />
               </div>
             )}
           </Card>
         ))}
       </div>
-      {!isLoading && !matches.length && (
-        <Card padding={6} className="glass">
-          <EmptyState title="No matches scheduled yet" description="Schedule the first clash to get the tournament going." isCompact />
-        </Card>
-      )}
+      {!isLoading && !matches.length && <EmptyState icon={CalendarDays} title="No matches scheduled yet" text="Schedule the first clash to get the tournament going." />}
       <AlertDialog
         isOpen={!!toDelete}
         onOpenChange={(o) => !o && setToDelete(null)}

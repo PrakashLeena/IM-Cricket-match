@@ -11,6 +11,9 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.26",
     "@astryxdesign/theme-neutral": "^0.7.26",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@stylexjs/stylex": "^0.19.2",
     "firebase": "^13.5.0",

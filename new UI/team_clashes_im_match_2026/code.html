@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Clashes — IM MATCH 2026</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-blue': '#0B2C6B',
+        'on-royal-blue': '#FFFFFF',
+        'sky-blue': '#1749A2',
+        'on-sky-blue': '#FFFFFF',
+        'tournament-gold': '#F5C518',
+        'on-tournament-gold': '#1A1B20',
+        'bright-gold': '#FACC15',
+        'on-bright-gold': '#1A1B20',
+        'turf-green': '#15803D',
+        'on-turf-green': '#FFFFFF',
+        'tennis-ball': '#84CC16',
+        'on-tennis-ball': '#102000',
+        'navy-footer': '#081E4A',
+        'on-navy-footer': '#FFFFFF',
+        'primary-tint': '#EEF0FF',
+        'primary-border': '#DAE2FF',
+        'gold-tint': '#FFEFCD',
+        'turf-tint': '#C5FFCA',
+        'turf-text': '#005323',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FFDAD6',
+        'light-primary': '#0B2C6B',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#1749A2',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#F1F0F6',
+        'light-on-surface': '#1A1B20',
+        'light-on-surface-muted': '#5E5E63',
+        'light-outline': '#E3E2E8',
+        'light-outline-strong': '#C7C6CC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'score': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-gradient-to-r from-royal-blue to-sky-blue text-on-royal-blue sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin">
+      <div class="flex items-center justify-between h-16 gap-gutter-md">
+        <a href="../live-score/LiveScore.html" class="flex items-center gap-gutter-sm shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA77pPIUC92uKkZ1iEvAN7TLmlgIv5-Ufh-BEFPSQtdOQm8y87Xb_seRlckiO_yYNk1jXme9aMRG78RS-V4djsmXEPFpn1ef7_jikXll8NKEX4Jj5OoRq7zADA6Jd4X3I-bw0kCQm8oeMfsGKZoBl2ArwAfFvoDr93NHpzupVTwnv5izLtW3oLH-zibE1ERIBPOtZJe0NlwrxDaC5viX8B1MCaGegIglXdWm6XM6wmaZDGOYE-X574EVomK" alt="IM MATCH 2026 Logo" class="w-10 h-10 rounded-full object-cover border-2 border-tournament-gold">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-royal-blue tracking-wide">IM MATCH 2026</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Score</span>
+          </a>
+          <a href="../team-clashes/TeamClashes.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold border-b-2 border-tournament-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Clashes</span>
+          </a>
+          <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Leaderboard</span>
+          </a>
+          <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Registration</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Admin Panel</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-royal-blue hover:bg-navy-footer">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav" hidden aria-label="Mobile Navigation" class="md:hidden pb-gutter-md flex flex-col gap-gutter-xs border-t border-sky-blue pt-gutter-sm">
+        <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Live Score</a>
+        <a href="../team-clashes/TeamClashes.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold font-label text-label-lg">Team Clashes</a>
+        <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Leaderboard</a>
+        <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Registration</a>
+        <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Admin Panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Page Title + Segmented Filter Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-royal-blue">Team Clashes</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">20 December 2026 • SAIBE Ground • 8.00 AM onwards</p>
+      </div>
+
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+        <div role="tablist" aria-label="Filter match fixtures" class="inline-flex items-center p-1 rounded bg-light-surface-subtle border border-light-outline gap-gutter-xs">
+          <button role="tab" id="filter-live" aria-selected="true" aria-controls="panel-live" tabindex="0" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-royal-blue text-on-royal-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">sensors</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Live (1)</span>
+          </button>
+          <button role="tab" id="filter-upcoming" aria-selected="false" aria-controls="panel-upcoming" tabindex="-1" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-light-on-surface-muted hover:text-royal-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Upcoming (2)</span>
+          </button>
+          <button role="tab" id="filter-results" aria-selected="false" aria-controls="panel-results" tabindex="-1" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-light-on-surface-muted hover:text-royal-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">emoji_events</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Results (3)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PANEL -->
+    <section role="tabpanel" id="panel-live" aria-labelledby="filter-live" tabindex="0" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-turf-tint text-turf-text font-label text-label-sm uppercase">
+            <span class="w-2 h-2 rounded-full bg-turf-green"></span>
+            Live • Match 04
+          </span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • Pitch A</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue">Batch 21 Titans</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue tabular-nums">148/4 <span class="text-body-sm font-body text-light-on-surface-muted">(16.2)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Staff &amp; Alumni XI</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">168/7 <span class="text-body-sm font-body text-light-on-surface-muted">(20.0)</span></span>
+          </div>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-light-outline flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-turf-text font-medium">Batch 21 Titans need 21 runs in 22 balls</span>
+          <a href="../live-score/LiveScore.html" class="px-3 py-1.5 rounded bg-royal-blue text-on-royal-blue font-label text-label-sm hover:bg-sky-blue transition-colors">Open Scorecard</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- UPCOMING PANEL -->
+    <section role="tabpanel" id="panel-upcoming" aria-labelledby="filter-upcoming" tabindex="0" hidden class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-gold-tint text-on-tournament-gold font-label text-label-sm uppercase">Upcoming • Match 05</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • 1.30 PM</span>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Batch 22 Strikers</span>
+          <span class="px-2 py-0.5 rounded bg-light-surface-subtle font-label text-label-sm text-light-on-surface-muted">VS</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Batch 23 Royals</span>
+        </div>
+        <div class="pt-gutter-sm border-t border-light-outline">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">20 December 2026 • Group B • 20 Overs</span>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-gold-tint text-on-tournament-gold font-label text-label-sm uppercase">Upcoming • Final</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • 4.00 PM</span>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Winner Group A</span>
+          <span class="px-2 py-0.5 rounded bg-light-surface-subtle font-label text-label-sm text-light-on-surface-muted">VS</span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Winner Group B</span>
+        </div>
+        <div class="pt-gutter-sm border-t border-light-outline">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">20 December 2026 • Championship Final</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- RESULTS PANEL -->
+    <section role="tabpanel" id="panel-results" aria-labelledby="filter-results" tabindex="0" hidden class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-tint text-royal-blue font-label text-label-sm uppercase">Result • Match 03</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • 8.00 AM</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue">Batch 20 Legends</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue tabular-nums">174/5 <span class="text-body-sm font-body text-light-on-surface-muted">(20.0)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface-muted">Batch 24 Challengers</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface-muted tabular-nums">142/8 <span class="text-body-sm font-body text-light-on-surface-muted">(20.0)</span></span>
+          </div>
+        </div>
+        <div class="pt-gutter-sm border-t border-light-outline">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-turf-text font-semibold">Batch 20 Legends won by 32 runs</span>
+        </div>
+      </article>
+
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-primary-tint text-royal-blue font-label text-label-sm uppercase">Result • Match 02</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • 10.30 AM</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue">Batch 22 Strikers</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue tabular-nums">155/3 <span class="text-body-sm font-body text-light-on-surface-muted">(18.4)</span></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface-muted">Non-Academic United</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface-muted tabular-nums">151/6 <span class="text-body-sm font-body text-light-on-surface-muted">(20.0)</span></span>
+          </div>
+        </div>
+        <div class="pt-gutter-sm border-t border-light-outline">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-turf-text font-semibold">Batch 22 Strikers won by 7 wickets</span>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Shared App Shell Footer -->
+  <footer class="bg-navy-footer text-on-navy-footer mt-auto border-t border-sky-blue">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-tournament-gold">IM MATCH 2026</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border mt-1">
+            Industrial Management Science Students&#39; Association, Department of Industrial Management, Faculty of Science, University of Kelaniya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeeaasds3l9hD2SXoZBRe-yobjTLT-m60Lpjjj_D_BNDudzPNAHfLiN9Qo1REJx4ofMComm8u1hu0k2uIFs0an9r316WJ2HRZlykCoAN7cD8vlvRDnWABJCYyUCX42hDInQH2wnhhgJ54G_vnMsEJbW0bg5Dwzx44w8k6XTSTemg9Jt59egEf4jphjKjntb_JO6mmLbTQP9e8tzId5_uaa-uJY_-TrKE0oRDT4sFNNgFwd4i2AkLwLpX0" alt="IMSSA Logo" class="h-10 w-auto object-contain">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE8QHunmpfjJNzOgTel1SQxrcMKe2EF6yEVf-Ey-ZEcnNcUB9y-VJuaxyA2Y7nTxTgcqXUGep0odTD6ViIRzmq-V1FatCzgCNbYXkCWfeVpXWzLpF3tnDY39vaPjqoKpOcl2sQzxXLmYD2p1vqX-9rK2Qe0Qrx4RY04oy-t9H5Y-kc9PRpltq8lzuB5YWgWLqNmiTZtNUAqnByHqrfLcY5BLolcy78kVMBeSB865MLqQfKHvQHYkW-Ba_o" alt="MIT | IT Logo" class="h-9 w-auto object-contain">
+          <svg class="h-10 w-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-label="Department of Industrial Management Logo">
+            <circle cx="24" cy="24" r="21" stroke="#84CC16" stroke-width="2.5"></circle>
+            <text x="24" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18">IM</text>
+          </svg>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOYx0Ti4rpUpEVIhCsAe6m-f06Ti3anMryHxP7EiKWhuIwqz7pW_uWGDnHL9nXtzWTmv94IBd3QTgU3cpvcsTvOv6l2ZJpNvXWGLUNa-LqMCAofLRxzF2PivskyWxxYVciVtKjlYlb5tEYQ5LAU0DRpI-imU4WiSjgblMxN18Twh0pfae-RIA4iz7OmfIqQ95at7-s25O9dY1WJr5so-gCZS-BLxmlx0PU3Egf4ZUZ3Km67ooxIV39ywtJ" alt="University of Kelaniya Logo" class="h-10 w-auto object-contain">
+        </div>
+      </div>
+      <div class="border-t border-royal-blue pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">© 2026 IM MATCH • SAIBE Ground, University of Kelaniya</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-tournament-gold">20 December 2026 • 8.00 AM Onwards</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.hasAttribute('hidden');
+        if (isHidden) { mobileNav.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); }
+        else { mobileNav.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+
+    const filterTabs = document.querySelectorAll('[role="tab"]');
+    const filterPanels = document.querySelectorAll('[role="tabpanel"]');
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.setAttribute('tabindex', '-1');
+          t.classList.remove('bg-royal-blue', 'text-on-royal-blue');
+          t.classList.add('text-light-on-surface-muted');
+        });
+        filterPanels.forEach(p => p.setAttribute('hidden', ''));
+        tab.setAttribute('aria-selected', 'true');
+        tab.setAttribute('tabindex', '0');
+        tab.classList.add('bg-royal-blue', 'text-on-royal-blue');
+        tab.classList.remove('text-light-on-surface-muted');
+        const target = document.getElementById(tab.getAttribute('aria-controls'));
+        if (target) target.removeAttribute('hidden');
+      });
+    });
+  </script>
+
+
+</body></html>

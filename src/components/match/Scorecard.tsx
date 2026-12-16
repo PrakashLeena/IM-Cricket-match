@@ -1,279 +1,440 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
+import { useState } from "react";
 import type { Innings, MatchJSON } from "@/lib/types";
-import { chaseLine, requiredRunRate, teamName } from "@/lib/cricket";
+import { ballsFromOvers, chaseLine, oversFromBalls, requiredRunRate, teamName } from "@/lib/cricket";
+import { formatTime } from "@/lib/client";
 import { cn } from "@/lib/cn";
-import { BallChip } from "./StatusBadge";
-import { DarkSurface } from "@/components/ui/DarkSurface";
+import { site } from "@/lib/site";
+import { BallChip, Card, Segmented, TeamBadge, UnderlineTabs } from "@/components/ui/stitch";
 
-const Num = ({ children, strong }: { children: React.ReactNode; strong?: boolean }) => (
-  <span className={cn("block text-right tabular-nums", strong && "font-bold")}>{children}</span>
-);
-const H = ({ children }: { children: React.ReactNode }) => <span className="block text-right">{children}</span>;
+const th = "px-2 py-2.5 text-right text-label-sm font-semibold uppercase text-muted";
+const td = "px-2 py-3 text-right nums";
 
-export function TeamSummary({ m, inn }: { m: MatchJSON; inn: Innings }) {
-  const rrr = requiredRunRate(inn, m.oversPerInnings);
-  const extras = inn.extras.wides + inn.extras.noBalls + inn.extras.byes + inn.extras.legByes + inn.extras.penalty;
-  const items = [
-    { k: "CRR", v: inn.runRate.toFixed(2) },
-    ...(rrr != null ? [{ k: "RRR", v: rrr.toFixed(2) }] : []),
-    { k: "Fours", v: inn.fours },
-    { k: "Sixes", v: inn.sixes },
-    { k: "Extras", v: extras },
-  ];
+/* ---------------------------------------------------------------- summary card */
+
+function TeamTile({ m, id, active, alt }: { m: MatchJSON; id: string; active: boolean; alt?: boolean }) {
+  const info = String(m.teamAInfo?._id) === id ? m.teamAInfo : m.teamBInfo;
+  const inns = m.innings.filter((i) => i.battingTeam === id);
+  const last = inns[inns.length - 1];
+  const cur = m.innings[m.currentInnings];
+  const sub = !last
+    ? m.status === "scheduled"
+      ? "Yet to bat"
+      : "Yet to bat"
+    : last.completed
+      ? "Completed innings"
+      : last.target
+        ? `Chasing ${last.target} • 2nd Innings`
+        : "Batting • 1st Innings";
   return (
-    <div className="stagger grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-      {items.map((i) => (
-        <Card key={i.k} padding={2} className="glass text-center">
-          <Text type="supporting" color="secondary" display="block" justify="center" maxLines={1}>{i.k}</Text>
-          <span className="display mt-0.5 block text-lg sm:text-2xl">{i.v}</span>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-function BattingTable({ inn }: { inn: Innings }) {
-  return (
-    <div className="overflow-x-auto">
-    <Table density="compact" hasHover>
-      <TableHeader>
-        <TableRow isHeaderRow>
-          <TableHeaderCell>Batter</TableHeaderCell>
-          <TableHeaderCell><H>R</H></TableHeaderCell>
-          <TableHeaderCell><H>B</H></TableHeaderCell>
-          <TableHeaderCell><H>4s</H></TableHeaderCell>
-          <TableHeaderCell><H>6s</H></TableHeaderCell>
-          <TableHeaderCell><H>SR</H></TableHeaderCell>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {inn.batting.map((b) => {
-          const atCrease = b.name === inn.striker || b.name === inn.nonStriker;
-          return (
-            <TableRow key={b.name}>
-              <TableCell>
-                <span className="flex min-w-36 flex-col">
-                  <Text weight="semibold" color={atCrease ? "accent" : "primary"}>
-                    {b.name}
-                    {b.name === inn.striker ? " *" : ""}
-                  </Text>
-                  <Text type="supporting" color="secondary">{b.dismissal}</Text>
-                </span>
-              </TableCell>
-              <TableCell><Num strong>{b.runs}</Num></TableCell>
-              <TableCell><Num>{b.balls}</Num></TableCell>
-              <TableCell><Num>{b.fours}</Num></TableCell>
-              <TableCell><Num>{b.sixes}</Num></TableCell>
-              <TableCell><Num>{b.strikeRate.toFixed(2)}</Num></TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
-    </div>
-  );
-}
-
-/** True on screens ≥ 640px (sm). Server render assumes desktop. */
-function useWide() {
-  return useSyncExternalStore(
-    (cb) => {
-      const q = window.matchMedia("(min-width: 640px)");
-      q.addEventListener("change", cb);
-      return () => q.removeEventListener("change", cb);
-    },
-    () => window.matchMedia("(min-width: 640px)").matches,
-    () => true
-  );
-}
-
-function BowlingTable({ inn, compact: forceCompact }: { inn: Innings; compact?: boolean }) {
-  const wide = useWide();
-  const compact = forceCompact || !wide; // phones: Wd/Nb live in the extras breakdown
-  return (
-    <div className="overflow-x-auto">
-    <Table density="compact" hasHover emptyState={<Text color="secondary">No overs bowled yet.</Text>}>
-      <TableHeader>
-        <TableRow isHeaderRow>
-          <TableHeaderCell>Bowler</TableHeaderCell>
-          <TableHeaderCell><H>O</H></TableHeaderCell>
-          <TableHeaderCell><H>M</H></TableHeaderCell>
-          <TableHeaderCell><H>R</H></TableHeaderCell>
-          <TableHeaderCell><H>W</H></TableHeaderCell>
-          {!compact && <TableHeaderCell><H>Wd</H></TableHeaderCell>}
-          {!compact && <TableHeaderCell><H>Nb</H></TableHeaderCell>}
-          <TableHeaderCell><H>Econ</H></TableHeaderCell>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {inn.bowling.map((b) => (
-          <TableRow key={b.name}>
-            <TableCell>
-              <span className="block min-w-24">
-                <Text weight="semibold" color={b.name === inn.currentBowler ? "accent" : "primary"}>{b.name}</Text>
-              </span>
-            </TableCell>
-            <TableCell><Num>{b.overs}</Num></TableCell>
-            <TableCell><Num>{b.maidens}</Num></TableCell>
-            <TableCell><Num>{b.runs}</Num></TableCell>
-            <TableCell><Num strong>{b.wickets}</Num></TableCell>
-            {!compact && <TableCell><Num>{b.wides}</Num></TableCell>}
-            {!compact && <TableCell><Num>{b.noBalls}</Num></TableCell>}
-            <TableCell><Num>{b.economy.toFixed(2)}</Num></TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-    </div>
-  );
-}
-
-function BallStrip({ title, balls, size }: { title: string; balls: string[]; size?: "sm" | "md" }) {
-  return (
-    <div className="flex items-center gap-2 overflow-x-auto px-4 py-3 no-scrollbar">
-      <span className="mr-1 shrink-0"><Text type="label" color="secondary">{title}</Text></span>
-      {balls.length ? balls.map((b, i) => <span key={`${i}-${b}`} className="animate-fade-up"><BallChip v={b} size={size} /></span>) : <Text color="secondary">—</Text>}
-    </div>
-  );
-}
-
-export function LivePanel({ m }: { m: MatchJSON }) {
-  const inn = m.innings[m.currentInnings];
-  if (!inn || inn.completed) return null;
-  const crease = { ...inn, batting: [inn.striker, inn.nonStriker].map((n) => inn.batting.find((b) => b.name === n)).filter((b): b is Innings["batting"][number] => Boolean(b)) };
-  const bowlerName = inn.currentBowler || inn.lastOverBowler;
-  const bowling = { ...inn, bowling: inn.bowling.filter((b) => b.name === bowlerName) };
-  return (
-    <Card padding={0} className="glass overflow-hidden animate-fade-up">
-      {crease.batting.length ? <BattingTable inn={crease} /> : <span className="block p-4"><Text color="secondary">Waiting for batters…</Text></span>}
-      <div className="border-t border-border">
-        <BowlingTable inn={bowling} compact />
-      </div>
-      <div className="border-t border-border">
-        <BallStrip title="This over" balls={inn.thisOver} />
-      </div>
-      {inn.recentBalls.length > 0 && (
-        <div className="border-t border-border">
-          <BallStrip title="Recent" balls={inn.recentBalls.slice(-12)} size="sm" />
+    <div className={cn("flex items-center justify-between gap-4 rounded-xl border p-4 md:col-span-5", active ? "border-primary-border bg-primary-tint" : "border-outline bg-subtle")}>
+      <div className="flex min-w-0 items-center gap-4">
+        <TeamBadge name={info?.name ?? "Team"} short={info?.shortName} alt={alt} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1">
+            <h2 className={cn("font-headline text-headline-md leading-tight [overflow-wrap:anywhere]", active ? "text-royal-blue" : "text-ink")}>{info?.name}</h2>
+            {active && cur && !cur.completed && <span className="h-2 w-2 shrink-0 rounded-full bg-turf-green" title="Batting" />}
+          </div>
+          <p className="text-body-sm text-muted">{sub}</p>
         </div>
-      )}
+      </div>
+      <div className="shrink-0 text-right nums">
+        {last ? (
+          <>
+            <p key={`${last.runs}/${last.wickets}`} className={cn("animate-score-pop font-headline text-score-sm leading-none md:text-score", active ? "text-royal-blue" : "text-ink")}>
+              {last.runs}/{last.wickets}
+            </p>
+            <p className="mt-1 text-label-lg font-semibold text-muted">{last.overs} Overs</p>
+          </>
+        ) : (
+          <p className="font-headline text-headline-md text-muted">—</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Google-style live match header card (Stitch "Live Match Summary"). */
+export function MatchSummaryCard({ m }: { m: MatchJSON }) {
+  const inn = m.innings[m.currentInnings];
+  const batting = inn?.battingTeam ?? m.teamA;
+  const other = batting === m.teamA ? m.teamB : m.teamA;
+  const rrr = requiredRunRate(inn, m.oversPerInnings);
+  const finished = m.status === "completed" || m.status === "abandoned";
+  const right = finished
+    ? "Match completed"
+    : !inn
+      ? `${formatTime(m.startTime)}`
+      : inn.target
+        ? `2nd Innings • Target ${inn.target}`
+        : m.status === "innings_break"
+          ? "Innings break"
+          : "1st Innings";
+  const toss = m.toss.winner ? `${teamName(m, m.toss.winner)} won the toss and elected to ${m.toss.decision === "bat" ? "bat" : "field"}` : "";
+  const banner = finished ? m.result || m.summary : [chaseLine(inn, m.oversPerInnings) || (m.status === "innings_break" ? m.summary : ""), toss].filter(Boolean).join(" • ") || (m.status === "scheduled" ? "Match yet to begin" : m.summary);
+
+  return (
+    <Card aria-label="Match summary" className="animate-surface-enter overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-royal-blue px-6 py-3 text-white">
+        <span className="text-label-lg font-semibold text-tournament-gold">
+          {site.shortName} • {m.title} • {m.oversPerInnings} Overs
+        </span>
+        <span className="text-body-sm text-primary-border">{right}</span>
+      </div>
+      <div className="grid grid-cols-1 items-center gap-6 p-6 md:grid-cols-12">
+        <TeamTile m={m} id={batting} active={!finished || m.winner === batting} />
+        <div className="flex items-center justify-around gap-2 py-2 text-center md:col-span-2 md:flex-col md:justify-center">
+          {inn ? (
+            <>
+              <span className="rounded-full border border-outline bg-subtle px-3 py-1">
+                <span className="text-label-sm font-semibold uppercase text-muted">CRR</span>
+                <span className="ml-1 text-title-md font-semibold nums">{inn.runRate.toFixed(2)}</span>
+              </span>
+              {rrr != null && (
+                <span className="rounded-full border border-tournament-gold bg-gold-tint px-3 py-1 text-on-gold">
+                  <span className="text-label-sm font-semibold uppercase">RRR</span>
+                  <span className="ml-1 text-title-md font-semibold nums">{rrr.toFixed(2)}</span>
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="rounded-sm bg-subtle px-2 py-0.5 text-label-sm font-semibold text-muted">VS</span>
+          )}
+        </div>
+        <TeamTile m={m} id={other} active={finished && m.winner === other} alt />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline bg-subtle px-6 py-2.5">
+        <p className={cn("text-title-md font-semibold", finished ? "text-royal-blue" : "text-turf-text")}>{banner}</p>
+        {inn && !inn.completed && (
+          <div className="flex items-center gap-1.5 nums">
+            <span className="mr-1 text-label-sm font-semibold uppercase text-muted">This over:</span>
+            {inn.thisOver.length ? inn.thisOver.map((b, i) => <BallChip key={`${i}-${b}`} v={b} size="sm" />) : <span className="text-body-sm text-muted">—</span>}
+          </div>
+        )}
+      </div>
     </Card>
   );
 }
 
-function InningsCard({ m, inn }: { m: MatchJSON; inn: Innings }) {
+/* ---------------------------------------------------------------- scorecard tables */
+
+function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
   const squad = (String(m.teamAInfo?._id) === inn.battingTeam ? m.teamAInfo : m.teamBInfo)?.players ?? [];
   const yetToBat = squad.filter((p) => !inn.batting.some((b) => b.name.toLowerCase() === p.name.toLowerCase()));
   const e = inn.extras;
   return (
-    <div className="flex flex-col gap-4">
-      <TeamSummary m={m} inn={inn} />
-      <Card padding={0} className="glass overflow-hidden">
-        <BattingTable inn={inn} />
-        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
-          <Text weight="semibold">Extras</Text>
-          <Text type="supporting" color="secondary">
-            <b className="mr-2 text-sm text-primary">{e.wides + e.noBalls + e.byes + e.legByes + e.penalty}</b>
-            (b {e.byes}, lb {e.legByes}, w {e.wides}, nb {e.noBalls}
-            {e.penalty ? `, p ${e.penalty}` : ""})
-          </Text>
-        </div>
-        <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/40 px-4 py-3">
-          <Text weight="bold">Total</Text>
-          <span className="flex items-baseline gap-2">
-            <span className="display text-2xl">{inn.runs}/{inn.wickets}</span>
-            <Text type="supporting" color="secondary">({inn.overs} Ov, RR {inn.runRate.toFixed(2)})</Text>
-          </span>
-        </div>
-        {yetToBat.length > 0 && (
-          <div className="border-t border-border px-4 py-3">
-            <Text type="supporting" color="secondary">
-              <b className="uppercase tracking-wide">{inn.completed ? "Did not bat" : "Yet to bat"}: </b>
-              {yetToBat.map((p) => p.name).join(", ")}
-            </Text>
-          </div>
-        )}
-        {inn.fallOfWickets.length > 0 && (
-          <div className="border-t border-border px-4 py-3">
-            <Text type="supporting" color="secondary">
-              <b className="uppercase tracking-wide">Fall of wickets: </b>
-              {inn.fallOfWickets.map((f) => `${f.score}-${f.wicket} (${f.batter}, ${f.over} ov)`).join(" · ")}
-            </Text>
-          </div>
-        )}
-      </Card>
-      <Card padding={0} className="glass overflow-hidden">
-        <BowlingTable inn={inn} />
-      </Card>
-    </div>
-  );
-}
-
-export function Scorecard({ m }: { m: MatchJSON }) {
-  const [tab, setTab] = useState<string | null>(null);
-  if (!m.innings.length) return null;
-  const active = Number(tab ?? m.currentInnings);
-  return (
-    <div className="flex flex-col gap-4">
-      <SegmentedControl label="Innings" value={String(active)} onChange={setTab} layout="fill">
-        {m.innings.map((inn, i) => (
-          <SegmentedControlItem key={i} value={String(i)} label={`${teamName(m, inn.battingTeam, true)} · ${inn.runs}/${inn.wickets}`} />
-        ))}
-      </SegmentedControl>
-      {m.innings[active] && <InningsCard key={active} m={m} inn={m.innings[active]} />}
-    </div>
-  );
-}
-
-/** Floodlit scoreboard header. Always navy, in both colour modes. */
-export function MatchHero({ m }: { m: MatchJSON }) {
-  const inn = m.innings[m.currentInnings];
-  const line = chaseLine(inn, m.oversPerInnings);
-  const live = m.status === "live";
-  return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700 p-5 text-white shadow-xl ring-1 ring-white/10 sm:p-7">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-navy-400/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-      <DarkSurface>
-      <div className="relative flex flex-col gap-4">
-        {[m.teamA, m.teamB].map((id) => {
-          const inns = m.innings.filter((i) => i.battingTeam === id);
-          const batting = live && inn && !inn.completed && inn.battingTeam === id;
-          return (
-            <div key={id} className="flex items-end justify-between gap-4">
-              <span className={cn("flex min-w-0 items-center gap-2 truncate text-base font-semibold sm:text-lg", batting ? "text-white" : "text-white/70")}>
-                {batting && <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-ball shadow-[0_0_10px_rgb(225_29_72)]" />}
-                {teamName(m, id)}
-              </span>
-              <span className="display shrink-0 text-right text-4xl sm:text-5xl">
-                {inns.length ? (
-                  inns.map((i, k) => (
-                    <span key={k} className="inline-flex items-baseline">
-                      <span key={`${i.runs}/${i.wickets}`} className="animate-score-pop inline-block">{i.runs}/{i.wickets}</span>
-                      <span className="ml-2 text-base font-medium text-white/60">({i.overs})</span>
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-base font-medium text-white/50">{m.status === "scheduled" ? "—" : "Yet to bat"}</span>
-                )}
-              </span>
-            </div>
-          );
-        })}
-        <div className="border-t border-white/15 pt-3 text-sm font-semibold text-navy-400">
-          {m.status === "completed" || m.status === "abandoned"
-            ? <span className="text-gold">{m.result || m.summary}</span>
-            : line || m.summary || (m.status === "scheduled" ? "Match yet to begin" : "")}
-        </div>
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-title-lg font-semibold text-royal-blue">{teamName(m, inn.battingTeam)} Batting</h3>
+        <span className="text-body-sm text-muted nums">
+          {inn.runs}/{inn.wickets} ({inn.overs} Ov)
+        </span>
       </div>
-      </DarkSurface>
-    </section>
+      <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
+        <table className="w-full min-w-[480px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-outline bg-subtle">
+              <th className="px-4 py-2.5 text-label-sm font-semibold uppercase text-muted">Batsman</th>
+              <th className={th}>R</th>
+              <th className={th}>B</th>
+              <th className={th}>4s</th>
+              <th className={th}>6s</th>
+              <th className={cn(th, "pr-4")}>SR</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-outline">
+            {inn.batting.map((b) => {
+              const striker = b.name === inn.striker;
+              const atCrease = striker || b.name === inn.nonStriker;
+              return (
+                <tr key={b.name} className={striker ? "bg-primary-tint" : "bg-card"}>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-1">
+                      <span className={cn("text-title-md font-semibold", atCrease ? "text-royal-blue" : "text-ink")}>
+                        {b.name}
+                        {striker ? " *" : ""}
+                      </span>
+                      {striker && <span className="rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold">Striker</span>}
+                    </div>
+                    <p className={cn("text-body-sm", b.isOut ? "text-muted" : "text-turf-text")}>{b.dismissal}</p>
+                  </td>
+                  <td className={cn(td, "text-title-md font-semibold")}>{b.runs}</td>
+                  <td className={cn(td, "text-muted")}>{b.balls}</td>
+                  <td className={cn(td, b.fours ? "font-semibold text-turf-text" : "text-muted")}>{b.fours}</td>
+                  <td className={cn(td, b.sixes ? "font-semibold text-turf-text" : "text-muted")}>{b.sixes}</td>
+                  <td className={cn(td, "pr-4")}>{b.strikeRate.toFixed(2)}</td>
+                </tr>
+              );
+            })}
+            <tr className="bg-subtle">
+              <td className="px-4 py-3 text-title-md font-semibold">Extras</td>
+              <td colSpan={5} className="px-4 py-3 text-right text-body-sm text-muted nums">
+                <b className="mr-2 text-title-md text-ink">{e.wides + e.noBalls + e.byes + e.legByes + e.penalty}</b>
+                (b {e.byes}, lb {e.legByes}, w {e.wides}, nb {e.noBalls}
+                {e.penalty ? `, p ${e.penalty}` : ""})
+              </td>
+            </tr>
+            <tr className="bg-card">
+              <td className="px-4 py-3 text-title-md font-semibold text-royal-blue">Total</td>
+              <td colSpan={5} className="px-4 py-3 text-right nums">
+                <span className="font-headline text-headline-md text-royal-blue">
+                  {inn.runs}/{inn.wickets}
+                </span>
+                <span className="ml-2 text-body-sm text-muted">
+                  ({inn.overs} Ov • RR {inn.runRate.toFixed(2)} • 4s {inn.fours} • 6s {inn.sixes})
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {yetToBat.length > 0 && (
+        <p className="mt-2 text-body-sm text-muted">
+          <b className="font-semibold uppercase">{inn.completed ? "Did not bat" : "Yet to bat"}: </b>
+          {yetToBat.map((p) => p.name).join(", ")}
+        </p>
+      )}
+    </div>
   );
 }
 
+function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-title-lg font-semibold text-royal-blue">{teamName(m, inn.bowlingTeam)} Bowling</h3>
+      </div>
+      <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
+        <table className="w-full min-w-[480px] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-outline bg-subtle">
+              <th className="px-4 py-2.5 text-label-sm font-semibold uppercase text-muted">Bowler</th>
+              <th className={th}>O</th>
+              <th className={th}>M</th>
+              <th className={th}>R</th>
+              <th className={th}>W</th>
+              <th className={th}>Wd</th>
+              <th className={th}>Nb</th>
+              <th className={cn(th, "pr-4")}>Econ</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-outline">
+            {inn.bowling.length === 0 && (
+              <tr>
+                <td colSpan={8} className="px-4 py-4 text-body-md text-muted">
+                  No overs bowled yet.
+                </td>
+              </tr>
+            )}
+            {inn.bowling.map((b) => {
+              const now = b.name === inn.currentBowler;
+              return (
+                <tr key={b.name} className={now ? "bg-primary-tint" : "bg-card"}>
+                  <td className="px-4 py-3">
+                    <span className={cn("text-title-md font-semibold", now ? "text-royal-blue" : "text-ink")}>{b.name}</span>
+                    {now && <span className="ml-1 rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold">Bowling</span>}
+                  </td>
+                  <td className={td}>{b.overs}</td>
+                  <td className={cn(td, "text-muted")}>{b.maidens}</td>
+                  <td className={td}>{b.runs}</td>
+                  <td className={cn(td, "text-title-md font-semibold", b.wickets ? "text-royal-blue" : "")}>{b.wickets}</td>
+                  <td className={cn(td, "text-muted")}>{b.wides}</td>
+                  <td className={cn(td, "text-muted")}>{b.noBalls}</td>
+                  <td className={cn(td, "pr-4")}>{b.economy.toFixed(2)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- ball by ball */
+
+function describe(label: string) {
+  const w = label.includes("W");
+  const base = label.replace("+W", "").replace(/^W$/, "0");
+  let text: string;
+  if (/^(\d*)wd$/.test(base)) {
+    const n = Number(base.replace("wd", "") || 1);
+    text = n > 1 ? `Wide • ${n} runs` : "Wide";
+  } else if (base.startsWith("nb")) {
+    const n = Number(base.slice(2) || 0);
+    text = n ? `No ball • ${n} off the bat` : "No ball";
+  } else if (base.endsWith("lb")) text = `${base.replace("lb", "")} leg bye${base === "1lb" ? "" : "s"}`;
+  else if (base.endsWith("b")) text = `${base.replace("b", "")} bye${base === "1b" ? "" : "s"}`;
+  else if (base === "4") text = "FOUR!";
+  else if (base === "6") text = "SIX!";
+  else if (base === "0") text = "Dot ball";
+  else text = `${base} run${base === "1" ? "" : "s"}`;
+  return w ? `WICKET!${base === "0" ? "" : ` (${text})`}` : text;
+}
+
+/** Ball-by-ball feed built from the innings' recorded deliveries (newest first). */
+function BallByBall({ inn }: { inn: Innings }) {
+  // Walk back from the current legal-ball count: extras share the number of the next legal ball.
+  const items: { label: string; over: string }[] = [];
+  for (let i = inn.recentBalls.length - 1, legal = inn.balls; i >= 0; i--) {
+    const label = inn.recentBalls[i];
+    const isLegal = !/wd|nb/.test(label);
+    const n = isLegal ? legal : legal + 1;
+    if (isLegal) legal -= 1;
+    items.push({ label, over: n > 0 ? `${Math.floor((n - 1) / 6)}.${((n - 1) % 6) + 1}` : "0.1" });
+  }
+  if (!items.length) return <p className="text-body-md text-muted">Deliveries appear here as they are bowled.</p>;
+  return (
+    <ol className="flex flex-col gap-3">
+      {items.map((it, i) => {
+        const w = it.label.includes("W");
+        const boundary = /^(4|6)$|nb[46]/.test(it.label);
+        return (
+          <li
+            key={`${i}-${it.label}`}
+            className={cn(
+              "flex animate-surface-enter items-start gap-4 rounded-xl border p-4",
+              w ? "border-danger bg-danger-tint" : boundary ? "border-turf-green bg-turf-tint" : "border-outline bg-subtle"
+            )}
+          >
+            <span className={cn("shrink-0 rounded-lg px-2.5 py-1 font-mono text-label-lg nums", w ? "bg-danger text-white" : boundary ? "bg-turf-green text-white" : "border border-outline bg-card")}>
+              {it.over}
+            </span>
+            <div className="flex flex-1 items-center justify-between gap-3">
+              <p className={cn("text-title-md font-semibold", w ? "text-danger" : boundary ? "text-turf-text" : "text-ink")}>{describe(it.label)}</p>
+              <BallChip v={it.label} size="sm" />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/* ---------------------------------------------------------------- summary tab */
+
+function SummaryPanel({ m }: { m: MatchJSON }) {
+  const inn = m.innings[m.currentInnings];
+  const lastFow = inn?.fallOfWickets[inn.fallOfWickets.length - 1];
+  const pRuns = inn ? inn.runs - (lastFow?.score ?? 0) : 0;
+  const pBalls = inn ? inn.balls - (lastFow ? ballsFromOvers(lastFow.over) : 0) : 0;
+  const crease = inn ? [inn.striker, inn.nonStriker].map((n) => inn.batting.find((b) => b.name === n)).filter(Boolean) : [];
+  const tile = "rounded-xl border border-outline bg-subtle p-4";
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {inn && !inn.completed && (
+        <div className={tile}>
+          <h3 className="mb-2 text-title-md font-semibold text-royal-blue">Current Partnership</h3>
+          <p className="font-headline text-headline-lg nums">
+            {pRuns} runs <span className="font-body text-body-md font-normal text-muted">({pBalls} balls)</span>
+          </p>
+          {crease.length > 0 && (
+            <p className="mt-1 text-body-sm text-muted nums">{crease.map((b) => `${b!.name} ${b!.runs} (${b!.balls})`).join(" • ")}</p>
+          )}
+        </div>
+      )}
+      {m.innings.map((i, k) => (
+        <div key={k} className={tile}>
+          <h3 className="mb-2 text-title-md font-semibold text-royal-blue">Fall of Wickets — {teamName(m, i.battingTeam)}</h3>
+          <p className="text-body-md nums">{i.fallOfWickets.length ? i.fallOfWickets.map((f) => `${f.wicket}-${f.score} (${f.over})`).join(" • ") : "No wickets yet"}</p>
+        </div>
+      ))}
+      <div className={tile}>
+        <h3 className="mb-2 text-title-md font-semibold text-royal-blue">Match Info</h3>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-md">
+          <dt className="text-muted">Start</dt>
+          <dd>{formatTime(m.startTime)}</dd>
+          <dt className="text-muted">Venue</dt>
+          <dd>{m.venue}</dd>
+          <dt className="text-muted">Format</dt>
+          <dd>
+            {m.oversPerInnings} overs • {m.playersPerSide} a side
+          </dd>
+          <dt className="text-muted">Toss</dt>
+          <dd>{m.toss.winner ? `${teamName(m, m.toss.winner)}, chose to ${m.toss.decision}` : "Yet to happen"}</dd>
+        </dl>
+      </div>
+      <div className={tile}>
+        <h3 className="mb-2 text-title-md font-semibold text-royal-blue">Squads</h3>
+        {[m.teamAInfo, m.teamBInfo].map((t) => (
+          <p key={t?._id} className="text-body-sm text-muted">
+            <b className="text-ink">{t?.name}:</b> {t?.players.map((p) => p.name).join(", ") || "—"}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- tabs wrapper */
+
+type Tab = "scorecard" | "balls" | "summary";
+
+export function MatchTabs({ m }: { m: MatchJSON }) {
+  const [tab, setTab] = useState<Tab>(m.innings.length ? "scorecard" : "summary");
+  const [innTab, setInnTab] = useState<string | null>(null);
+  const inningsIdx = Number(innTab ?? m.currentInnings);
+  const inn = m.innings[inningsIdx];
+  const current = m.innings[m.currentInnings];
+  return (
+    <Card className="overflow-hidden">
+      <UnderlineTabs
+        label="Match scorecard sections"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: "scorecard", label: "Scorecard" },
+          { value: "balls", label: "Ball-by-Ball" },
+          { value: "summary", label: "Summary" },
+        ]}
+      />
+      <div key={tab} className="flex animate-surface-enter flex-col gap-6 p-4 md:p-6">
+        {tab === "scorecard" &&
+          (inn ? (
+            <>
+              {m.innings.length > 1 && (
+                <Segmented
+                  label="Innings"
+                  value={String(inningsIdx)}
+                  onChange={setInnTab}
+                  items={m.innings.map((i, k) => ({ value: String(k), label: `${teamName(m, i.battingTeam, true)} ${i.runs}/${i.wickets}` }))}
+                />
+              )}
+              <BattingTable m={m} inn={inn} />
+              <BowlingTable m={m} inn={inn} />
+              {inn.fallOfWickets.length > 0 && (
+                <p className="text-body-sm text-muted nums">
+                  <b className="font-semibold uppercase">Fall of wickets: </b>
+                  {inn.fallOfWickets.map((f) => `${f.wicket}-${f.score} (${f.batter}, ${f.over} ov)`).join(" • ")}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-body-md text-muted">The scorecard appears once the first ball is bowled.</p>
+          ))}
+        {tab === "balls" &&
+          (current ? (
+            <>
+              <p className="text-body-sm text-muted">
+                {teamName(m, current.battingTeam)} innings • last {Math.min(current.recentBalls.length, 24)} deliveries • {current.overs} overs ({oversFromBalls(current.balls)} legal)
+              </p>
+              <BallByBall inn={current} />
+            </>
+          ) : (
+            <p className="text-body-md text-muted">Ball-by-ball updates start with the first delivery.</p>
+          ))}
+        {tab === "summary" && <SummaryPanel m={m} />}
+      </div>
+    </Card>
+  );
+}
+
+/** Full broadcast view: summary card + tabs. Used by Live Score and the match page. */
+export function MatchBroadcast({ m }: { m: MatchJSON }) {
+  return (
+    <>
+      <MatchSummaryCard m={m} />
+      <MatchTabs key={m._id} m={m} />
+    </>
+  );
+}

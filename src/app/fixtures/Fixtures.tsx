@@ -1,77 +1,68 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays } from "lucide-react";
-import { TabList, Tab } from "@astryxdesign/core/TabList";
-import { Text } from "@astryxdesign/core/Text";
+import { CalendarDays, Clock, Radio, Trophy } from "lucide-react";
 import { useMatches } from "@/lib/client";
-import { MatchCard, MatchCardSkeleton, EmptyState } from "@/components/match/MatchCard";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { site } from "@/lib/site";
 import type { MatchJSON } from "@/lib/types";
+import { MatchCard } from "@/components/match/MatchCard";
+import { CardSkeleton, EmptyState, PageTitle, Segmented } from "@/components/ui/stitch";
 
-const TABS = [
-  { id: "all", label: "All" },
-  { id: "live", label: "Live" },
-  { id: "upcoming", label: "Upcoming" },
-  { id: "results", label: "Results" },
-] as const;
-
-const filters: Record<string, (m: MatchJSON) => boolean> = {
-  all: () => true,
+type Tab = "live" | "upcoming" | "results";
+const filters: Record<Tab, (m: MatchJSON) => boolean> = {
   live: (m) => m.status === "live" || m.status === "innings_break",
   upcoming: (m) => m.status === "scheduled",
   results: (m) => m.status === "completed" || m.status === "abandoned",
 };
-
-const dayKey = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+const EMPTY: Record<Tab, string> = {
+  live: "No match is live right now.",
+  upcoming: "No upcoming clashes scheduled yet.",
+  results: "No results yet.",
+};
 
 export function Fixtures() {
   const params = useSearchParams();
   const router = useRouter();
-  const raw = params.get("tab");
-  const tab = TABS.some((t) => t.id === raw) ? (raw as string) : "all";
   const { data, isLoading } = useMatches();
   const all = data?.matches ?? [];
+  const counts = { live: all.filter(filters.live).length, upcoming: all.filter(filters.upcoming).length, results: all.filter(filters.results).length };
+  const raw = params.get("tab") as Tab | null;
+  // Default to Live when something is live, otherwise Upcoming.
+  const tab: Tab = raw && raw in filters ? raw : counts.live ? "live" : counts.upcoming ? "upcoming" : "results";
   let list = all.filter(filters[tab]);
-  if (tab === "results") list = [...list].reverse();
-  const liveCount = all.filter(filters.live).length;
-
-  const groups = new Map<string, MatchJSON[]>();
-  for (const m of list) groups.set(dayKey(m.startTime), [...(groups.get(dayKey(m.startTime)) ?? []), m]);
+  if (tab === "results") list = [...list].sort((a, b) => +new Date(b.startTime) - +new Date(a.startTime));
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader eyebrow="Match centre" title="Fixtures & Clashes" description="Every clash of the tournament, grouped by match day." />
-      <div className="glass sticky top-16 z-30 -mx-3 border-x-0 px-3 sm:-mx-5 sm:px-5">
-        <TabList value={tab} onChange={(v) => router.replace(`/fixtures${v === "all" ? "" : `?tab=${v}`}`, { scroll: false })} layout="fill">
-          {TABS.map((t) => (
-            <Tab
-              key={t.id}
-              value={t.id}
-              label={t.label}
-              endContent={t.id === "live" && liveCount > 0 ? <span className="ml-1 h-2 w-2 animate-pulse rounded-full bg-ball" /> : undefined}
-            />
-          ))}
-        </TabList>
-      </div>
+    <>
+      <PageTitle
+        title="Team Clashes"
+        subtitle={`${site.event.date} • ${site.event.venue} • ${site.event.time}`}
+        actions={
+          <Segmented<Tab>
+            label="Filter match fixtures"
+            value={tab}
+            onChange={(v) => router.replace(`/fixtures?tab=${v}`, { scroll: false })}
+            items={[
+              { value: "live", label: `Live (${counts.live})`, icon: <Radio className="h-4 w-4" /> },
+              { value: "upcoming", label: `Upcoming (${counts.upcoming})`, icon: <Clock className="h-4 w-4" /> },
+              { value: "results", label: `Results (${counts.results})`, icon: <Trophy className="h-4 w-4" /> },
+            ]}
+          />
+        }
+      />
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          <MatchCardSkeleton />
-          <MatchCardSkeleton />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <CardSkeleton />
+          <CardSkeleton />
         </div>
       ) : list.length === 0 ? (
-        <EmptyState icon={CalendarDays} title="No matches here yet" text="Fixtures appear as soon as the organisers schedule them." />
+        <EmptyState icon={CalendarDays} title={EMPTY[tab]} text="Clashes appear here as soon as the organisers schedule them." />
       ) : (
-        [...groups.entries()].map(([day, ms]) => (
-          <section key={day} className="flex flex-col gap-3">
-            <Text type="label" color="secondary">{day}</Text>
-            <div className="stagger grid gap-4 md:grid-cols-2">
-              {ms.map((m) => (
-                <MatchCard key={m._id} m={m} />
-              ))}
-            </div>
-          </section>
-        ))
+        <section key={tab} role="tabpanel" className="stagger grid grid-cols-1 gap-4 md:grid-cols-2">
+          {list.map((m) => (
+            <MatchCard key={m._id} m={m} />
+          ))}
+        </section>
       )}
-    </div>
+    </>
   );
 }

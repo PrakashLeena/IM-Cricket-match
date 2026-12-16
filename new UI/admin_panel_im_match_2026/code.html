@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — IM MATCH 2026</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-blue': '#0B2C6B',
+        'on-royal-blue': '#FFFFFF',
+        'sky-blue': '#1749A2',
+        'on-sky-blue': '#FFFFFF',
+        'tournament-gold': '#F5C518',
+        'on-tournament-gold': '#1A1B20',
+        'bright-gold': '#FACC15',
+        'on-bright-gold': '#1A1B20',
+        'turf-green': '#15803D',
+        'on-turf-green': '#FFFFFF',
+        'tennis-ball': '#84CC16',
+        'on-tennis-ball': '#102000',
+        'navy-footer': '#081E4A',
+        'on-navy-footer': '#FFFFFF',
+        'primary-tint': '#EEF0FF',
+        'primary-border': '#DAE2FF',
+        'gold-tint': '#FFEFCD',
+        'turf-tint': '#C5FFCA',
+        'turf-text': '#005323',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FFDAD6',
+        'light-primary': '#0B2C6B',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#1749A2',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#F1F0F6',
+        'light-on-surface': '#1A1B20',
+        'light-on-surface-muted': '#5E5E63',
+        'light-outline': '#E3E2E8',
+        'light-outline-strong': '#C7C6CC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'score': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-gradient-to-r from-royal-blue to-sky-blue text-on-royal-blue sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin">
+      <div class="flex items-center justify-between h-16 gap-gutter-md">
+        <a href="../live-score/LiveScore.html" class="flex items-center gap-gutter-sm shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA77pPIUC92uKkZ1iEvAN7TLmlgIv5-Ufh-BEFPSQtdOQm8y87Xb_seRlckiO_yYNk1jXme9aMRG78RS-V4djsmXEPFpn1ef7_jikXll8NKEX4Jj5OoRq7zADA6Jd4X3I-bw0kCQm8oeMfsGKZoBl2ArwAfFvoDr93NHpzupVTwnv5izLtW3oLH-zibE1ERIBPOtZJe0NlwrxDaC5viX8B1MCaGegIglXdWm6XM6wmaZDGOYE-X574EVomK" alt="IM MATCH 2026 Logo" class="w-10 h-10 rounded-full object-cover border-2 border-tournament-gold">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-royal-blue tracking-wide">IM MATCH 2026</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Score</span>
+          </a>
+          <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Clashes</span>
+          </a>
+          <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Leaderboard</span>
+          </a>
+          <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Registration</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold border-b-2 border-tournament-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Admin Panel</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-royal-blue hover:bg-navy-footer">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav" hidden aria-label="Mobile Navigation" class="md:hidden pb-gutter-md flex flex-col gap-gutter-xs border-t border-sky-blue pt-gutter-sm">
+        <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Live Score</a>
+        <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Clashes</a>
+        <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Leaderboard</a>
+        <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Registration</a>
+        <a href="../admin-panel/AdminPanel.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold font-label text-label-lg">Admin Panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-royal-blue">Live Scoring Console</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">Tap any ball outcome to recalculate team score, batsman SR, and bowler economy in real time.</p>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <label class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted uppercase">Status:</span>
+          <select id="match-status-select" class="px-3 py-1.5 rounded border border-light-outline-strong bg-light-surface-card font-label text-label-lg text-royal-blue">
+            <option value="Live" selected>Live</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- Live Scoreboard Strip -->
+    <section class="bg-royal-blue text-on-royal-blue rounded-md p-gutter-lg shadow-sm grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-center">
+      <div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-tournament-gold uppercase">Batting • Match 04</span>
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-royal-blue mt-1">Batch 21 Titans</h2>
+      </div>
+      <div class="text-left md:text-center tabular-nums">
+        <p id="admin-score" data-design-text-token="score-hero" class="font-score text-score-hero text-tournament-gold leading-none">148/4</p>
+        <p id="admin-overs" data-design-text-token="label-lg" class="font-label text-label-lg text-primary-border mt-1">16.2 Overs • CRR 9.06</p>
+      </div>
+      <div class="flex flex-col md:items-end gap-1 tabular-nums">
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-royal-blue">Striker: <strong id="admin-striker-stat">K. Perera* 64 (38)</strong> • SR <span id="admin-striker-sr">168.42</span></p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">Bowler: <span id="admin-bowler-stat">R. Silva 3.2-0-28-2</span> • Econ <span id="admin-bowler-econ">8.40</span></p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <!-- Left: Quick-Tap Scoring Console -->
+      <section class="lg:col-span-7 bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-light-outline pb-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue">Ball Outcome</h2>
+          <button id="swap-strike-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-subtle text-royal-blue hover:bg-primary-tint font-label text-label-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">swap_horiz</span>
+            Swap Strike
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-runs="0" class="score-btn py-4 rounded bg-light-surface-subtle hover:bg-primary-tint border border-light-outline font-headline text-headline-lg text-light-on-surface tabular-nums transition-colors">0</button>
+          <button type="button" data-runs="1" class="score-btn py-4 rounded bg-light-surface-subtle hover:bg-primary-tint border border-light-outline font-headline text-headline-lg text-light-on-surface tabular-nums transition-colors">1</button>
+          <button type="button" data-runs="2" class="score-btn py-4 rounded bg-light-surface-subtle hover:bg-primary-tint border border-light-outline font-headline text-headline-lg text-light-on-surface tabular-nums transition-colors">2</button>
+          <button type="button" data-runs="3" class="score-btn py-4 rounded bg-light-surface-subtle hover:bg-primary-tint border border-light-outline font-headline text-headline-lg text-light-on-surface tabular-nums transition-colors">3</button>
+          <button type="button" data-runs="4" class="score-btn py-4 rounded bg-turf-green text-on-turf-green hover:bg-turf-text font-headline text-headline-lg tabular-nums transition-colors">4</button>
+          <button type="button" data-runs="6" class="score-btn py-4 rounded bg-tournament-gold text-on-tournament-gold hover:bg-bright-gold font-headline text-headline-lg tabular-nums transition-colors">6</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+          <button type="button" id="btn-wide" class="py-3 rounded bg-primary-tint hover:bg-primary-border text-royal-blue font-label text-label-lg transition-colors">Wide (+1)</button>
+          <button type="button" id="btn-noball" class="py-3 rounded bg-primary-tint hover:bg-primary-border text-royal-blue font-label text-label-lg transition-colors">No Ball (+1)</button>
+          <button type="button" id="btn-wicket" class="py-3 rounded bg-danger text-on-danger hover:opacity-90 font-label text-label-lg transition-opacity">Wicket</button>
+        </div>
+      </section>
+
+      <!-- Right: Player Selectors -->
+      <section class="lg:col-span-5 bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue border-b border-light-outline pb-gutter-xs">Active Players</h2>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Striker</span>
+          <select id="select-striker" class="w-full px-3 py-2.5 rounded border border-light-outline-strong bg-light-surface-card text-body-md">
+            <option>K. Perera</option>
+            <option>D. Wijesinghe</option>
+            <option>R. Abeysekara</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Non-Striker</span>
+          <select id="select-nonstriker" class="w-full px-3 py-2.5 rounded border border-light-outline-strong bg-light-surface-card text-body-md">
+            <option>D. Wijesinghe</option>
+            <option>K. Perera</option>
+            <option>T. Jayasuriya</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Current Bowler</span>
+          <select id="select-bowler" class="w-full px-3 py-2.5 rounded border border-light-outline-strong bg-light-surface-card text-body-md">
+            <option>R. Silva</option>
+            <option>M. Ratnayake</option>
+            <option>T. Fernando</option>
+          </select>
+        </label>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Shared App Shell Footer -->
+  <footer class="bg-navy-footer text-on-navy-footer mt-auto border-t border-sky-blue">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-tournament-gold">IM MATCH 2026</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border mt-1">
+            Industrial Management Science Students&#39; Association, Department of Industrial Management, Faculty of Science, University of Kelaniya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeeaasds3l9hD2SXoZBRe-yobjTLT-m60Lpjjj_D_BNDudzPNAHfLiN9Qo1REJx4ofMComm8u1hu0k2uIFs0an9r316WJ2HRZlykCoAN7cD8vlvRDnWABJCYyUCX42hDInQH2wnhhgJ54G_vnMsEJbW0bg5Dwzx44w8k6XTSTemg9Jt59egEf4jphjKjntb_JO6mmLbTQP9e8tzId5_uaa-uJY_-TrKE0oRDT4sFNNgFwd4i2AkLwLpX0" alt="IMSSA Logo" class="h-10 w-auto object-contain">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE8QHunmpfjJNzOgTel1SQxrcMKe2EF6yEVf-Ey-ZEcnNcUB9y-VJuaxyA2Y7nTxTgcqXUGep0odTD6ViIRzmq-V1FatCzgCNbYXkCWfeVpXWzLpF3tnDY39vaPjqoKpOcl2sQzxXLmYD2p1vqX-9rK2Qe0Qrx4RY04oy-t9H5Y-kc9PRpltq8lzuB5YWgWLqNmiTZtNUAqnByHqrfLcY5BLolcy78kVMBeSB865MLqQfKHvQHYkW-Ba_o" alt="MIT | IT Logo" class="h-9 w-auto object-contain">
+          <svg class="h-10 w-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-label="Department of Industrial Management Logo">
+            <circle cx="24" cy="24" r="21" stroke="#84CC16" stroke-width="2.5"></circle>
+            <text x="24" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18">IM</text>
+          </svg>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOYx0Ti4rpUpEVIhCsAe6m-f06Ti3anMryHxP7EiKWhuIwqz7pW_uWGDnHL9nXtzWTmv94IBd3QTgU3cpvcsTvOv6l2ZJpNvXWGLUNa-LqMCAofLRxzF2PivskyWxxYVciVtKjlYlb5tEYQ5LAU0DRpI-imU4WiSjgblMxN18Twh0pfae-RIA4iz7OmfIqQ95at7-s25O9dY1WJr5so-gCZS-BLxmlx0PU3Egf4ZUZ3Km67ooxIV39ywtJ" alt="University of Kelaniya Logo" class="h-10 w-auto object-contain">
+        </div>
+      </div>
+      <div class="border-t border-royal-blue pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">© 2026 IM MATCH • SAIBE Ground, University of Kelaniya</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-tournament-gold">20 December 2026 • 8.00 AM Onwards</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.hasAttribute('hidden');
+        if (isHidden) { mobileNav.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); }
+        else { mobileNav.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+
+    // Live Scoring Console State
+    const state = { teamRuns: 148, wickets: 4, balls: 98, batRuns: 64, batBalls: 38, bowlRuns: 28, bowlBalls: 20, bowlWkts: 2 };
+    function renderConsole() {
+      const ov = `${Math.floor(state.balls / 6)}.${state.balls % 6}`;
+      const crr = (state.teamRuns / (state.balls / 6)).toFixed(2);
+      const sr = ((state.batRuns / state.batBalls) * 100).toFixed(2);
+      const bOv = `${Math.floor(state.bowlBalls / 6)}.${state.bowlBalls % 6}`;
+      const econ = (state.bowlRuns / (state.bowlBalls / 6)).toFixed(2);
+      document.getElementById('admin-score').textContent = `${state.teamRuns}/${state.wickets}`;
+      document.getElementById('admin-overs').textContent = `${ov} Overs • CRR ${crr}`;
+      document.getElementById('admin-striker-stat').textContent = `${document.getElementById('select-striker').value}* ${state.batRuns} (${state.batBalls})`;
+      document.getElementById('admin-striker-sr').textContent = sr;
+      document.getElementById('admin-bowler-stat').textContent = `${document.getElementById('select-bowler').value} ${bOv}-0-${state.bowlRuns}-${state.bowlWkts}`;
+      document.getElementById('admin-bowler-econ').textContent = econ;
+    }
+
+    document.querySelectorAll('.score-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = Number(btn.dataset.runs);
+        state.teamRuns += r; state.balls += 1; state.batRuns += r; state.batBalls += 1; state.bowlRuns += r; state.bowlBalls += 1;
+        renderConsole();
+      });
+    });
+    document.getElementById('btn-wide').addEventListener('click', () => { state.teamRuns += 1; state.bowlRuns += 1; renderConsole(); });
+    document.getElementById('btn-noball').addEventListener('click', () => { state.teamRuns += 1; state.bowlRuns += 1; renderConsole(); });
+    document.getElementById('btn-wicket').addEventListener('click', () => {
+      if (state.wickets < 10) { state.wickets += 1; state.balls += 1; state.bowlBalls += 1; state.bowlWkts += 1; renderConsole(); }
+    });
+    document.getElementById('swap-strike-btn').addEventListener('click', () => {
+      const s = document.getElementById('select-striker');
+      const ns = document.getElementById('select-nonstriker');
+      const tmp = s.value; s.value = ns.value; ns.value = tmp;
+      renderConsole();
+    });
+  </script>
+
+
+</body></html>

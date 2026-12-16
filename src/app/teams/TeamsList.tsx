@@ -1,59 +1,63 @@
 "use client";
-import { Shield, UserPlus } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@astryxdesign/core/Icon";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { Avatar } from "@astryxdesign/core/Avatar";
-import { Badge } from "@astryxdesign/core/Badge";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
-import { List, ListItem } from "@astryxdesign/core/List";
+import { useState } from "react";
+import { ChevronDown, Shield, UserPlus } from "lucide-react";
 import { useTeams } from "@/lib/client";
-import { EmptyState, MatchCardSkeleton } from "@/components/match/MatchCard";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { cn } from "@/lib/cn";
+import { Button, Card, CardSkeleton, EmptyState, PageTitle, Pill, TeamBadge } from "@/components/ui/stitch";
 
 export function TeamsList() {
   const { data, isLoading } = useTeams();
+  const [open, setOpen] = useState<string | null>(null);
   const teams = data?.teams ?? [];
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        eyebrow={`${teams.length} registered`}
+    <>
+      <PageTitle
         title="Teams"
-        description="Squads competing in the tournament."
-        actions={<Button label="Register a team" variant="primary" href="/register" icon={<Icon icon={UserPlus} />} />}
+        subtitle={`${teams.length} team${teams.length === 1 ? "" : "s"} registered for the tournament.`}
+        actions={
+          <Button href="/register" icon={<UserPlus className="h-4 w-4" />}>
+            Register a team
+          </Button>
+        }
       />
       {isLoading ? (
-        <MatchCardSkeleton />
+        <CardSkeleton />
       ) : !teams.length ? (
         <EmptyState icon={Shield} title="No teams yet" text="Be the first to register!" />
       ) : (
-        <div className="stagger grid items-start gap-4 md:grid-cols-2">
-          {teams.map((t) => (
-            <Card key={t._id} padding={0} className="glass overflow-hidden">
-              <Collapsible
-                defaultIsOpen={false}
-                trigger={
-                  <span className="flex w-full items-center gap-3 py-1">
-                    <Avatar name={t.name} size="lg" shape="rounded" tooltip={false} />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <Text weight="bold" maxLines={1}>{t.name}</Text>
-                      <Text type="supporting" color="secondary">Capt. {t.captainName} · {t.players.length} players</Text>
-                    </span>
-                    {t.status === "pending" && <Badge variant="warning" label="Pending" />}
-                  </span>
-                }
+        <div className="stagger grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+          {teams.map((t, i) => (
+            <Card as="article" key={t._id} className="overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={open === t._id}
+                onClick={() => setOpen(open === t._id ? null : t._id)}
+                className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-subtle"
               >
-                <List density="compact" hasDividers>
+                <TeamBadge name={t.name} short={t.shortName} alt={i % 2 === 1} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-title-lg font-semibold text-royal-blue">{t.name}</span>
+                  <span className="block text-body-sm text-muted">
+                    Capt. {t.captainName} • {t.players.length} players
+                  </span>
+                </span>
+                {t.status === "pending" && <Pill tone="gold">Pending</Pill>}
+                <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted transition-transform", open === t._id && "rotate-180")} />
+              </button>
+              {open === t._id && (
+                <ul className="animate-surface-enter divide-y divide-outline border-t border-outline">
                   {t.players.map((p) => (
-                    <ListItem key={p._id} label={p.name} startContent={<Avatar name={p.name} size="sm" tooltip={false} />} endContent={<Text type="supporting" color="secondary">{p.role}</Text>} />
+                    <li key={p._id} className="flex justify-between px-4 py-2.5 text-body-md">
+                      <span className="font-medium">{p.name}</span>
+                      <span className="text-muted">{p.role}</span>
+                    </li>
                   ))}
-                </List>
-              </Collapsible>
+                </ul>
+              )}
             </Card>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }

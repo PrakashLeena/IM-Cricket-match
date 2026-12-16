@@ -24,28 +24,27 @@ npm run dev                    # http://localhost:3000
 For local testing without SMTP, set `EMAIL_DEV_LOG=true`: OTP codes are printed in the terminal instead of being emailed.
 
 ### Logos & branding
-- `public/logo.png`: the IM MATCH logo with a transparent background, generated from the original `logo.jpeg`. Every logo sits on a white, rounded tile (the `logo-tile` utility in `globals.css`), never on black and never in a coloured ring.
-- `public/logos/imssa-logo.png`, `mit-it-logo.png`, `uok-crest.png`: the official IMSSA, MIT/IT and University of Kelaniya logos. They appear in the footer ("In association with") and, on wider screens, in the header. Change the list in `site.officialLogos` (`src/lib/site.ts`).
+- `public/logo.png`: the IM MATCH logo with a transparent background, generated from the original `logo.jpeg`. Every logo (header, preloader, footer, admin sign-in, emails) sits on a white rounded tile (the `logo-tile` utility in `globals.css`), never on black and never in a coloured ring.
+- `public/logos/imssa-logo.png`, `mit-it-logo.png`, `uok-crest.png`: the official IMSSA, MIT | IT and University of Kelaniya logos. Only these three appear in the footer; there is no separate "IM" badge. Change the list in `site.officialLogos` (`src/lib/site.ts`).
 - `src/app/icon.png` / `apple-icon.png`: the favicon and home-screen icon (the logo on white).
-- Tournament name, squad limits and default overs: `src/lib/site.ts`.
+- Tournament name, event date/venue, number of qualifiers, squad limits and default overs: `src/lib/site.ts`.
 
-### Design system (Astryx)
-The UI is built with [Astryx](https://github.com/meta/astryx) components: Button, Card, ClickableCard, TabList, SegmentedControl, Table, Selector, TextInput, NumberInput, DateTimeInput, Stepper, Drawer, AlertDialog, Banner, Avatar, Badge, StatusDot, Skeleton and others. Tailwind utilities are mapped onto Astryx tokens.
+### Design system (Google Stitch "IM MATCH 2026 Broadcast")
+The pages follow the Google Stitch export (`new UI/`): royal blue `#0B2C6B`, sky blue `#1749A2`, tournament gold `#F5C518`, turf green and a navy footer, with Barlow Condensed headlines/scores, Inter body text and JetBrains Mono for codes. The site is light-only.
 
-- **Theme:** `src/themes/pitch/pitchTheme.ts` extends Astryx's neutral theme with the IM MATCH navy accent. After editing it, run:
-  ```bash
-  npx astryx theme build src/themes/pitch/pitchTheme.ts
-  ```
-  `src/astryx-themes.ts` is generated, so don't edit it by hand.
+- **Tokens:** colours, fonts, type sizes and animations live in the `@theme` block of `src/app/globals.css` (Tailwind v4).
+- **Components:** shared building blocks (Card, Pill, StatusPill, Button, Field, Input, Select, Segmented, UnderlineTabs, Alert, Skeleton, EmptyState, TeamBadge, BallChip) are in `src/components/ui/stitch.tsx`.
+- **Fonts:** self-hosted through `@fontsource/barlow-condensed`, `@fontsource/inter` and `@fontsource/jetbrains-mono`, so no Google Fonts request is needed. Run `npm install` after pulling.
+- **Astryx:** only the delete-confirmation `AlertDialog` and the Gemini assistant `Drawer` still use [Astryx](https://github.com/meta/astryx). Their theme is `src/themes/pitch/pitchTheme.ts`; after editing it, run `npx astryx theme build src/themes/pitch/pitchTheme.ts`. `src/astryx-themes.ts` is generated, so don't edit it by hand.
 - **CSS layer order:** `src/app/globals.css` must stay the first stylesheet that `layout.tsx` imports.
-- **Dark/light mode:** dark is the default. The header toggle saves the choice in `localStorage`. The scoreboard and home hero stay navy in both modes through a nested dark `<Theme>` (`DarkSurface`).
-- **Component docs:** run `npx astryx component <Name>`. `AGENTS.md` and `GEMINI.md` hold the Astryx guide for AI coding agents.
+- **Leaderboard:** the points table uses 2 points for a win and 1 for a tie or no result (abandoned match). Net run rate charges a side that is all out with its full quota of overs. The top `site.qualifiers` teams get a gold rank badge.
 
 ### Preloader
 `public/preloader.mp4` is your logo animation, re-encoded to 123 KB with the audio removed. It plays full-screen on white when someone first opens the site:
 - It plays once per browser session. Later page loads and route changes skip it before the first paint.
 - The page loads and hydrates underneath it, so it never blocks the app.
 - It closes when the video ends, when the visitor taps or presses Esc, or after 7 seconds at most. Visitors with reduced motion get a short static frame instead.
+- The "Intro" button in the home page's top strip replays it on demand.
 - Set `NEXT_PUBLIC_ENABLE_PRELOADER=false` to turn it off. To change it, replace `public/preloader.mp4` and `public/preloader-poster.jpg`.
 
 ---
@@ -69,7 +68,7 @@ src/
 │     ├─ manage/send-otp, manage/verify, manage/teams   captain self-service
 │     ├─ admin/*                                        admin CRUD, scoring, Gemini assistant
 │     └─ mcp                                            ← remote MCP server
-├─ components/   layout (Header, BottomNav, Footer, BrandLogo), match (cards, scorecard), forms, admin, ui, Preloader
+├─ components/   layout (Header, Footer, BrandLogo), match (cards, scorecard), forms, admin, ui (stitch.tsx), Preloader
 ├─ themes/pitch/ Astryx brand theme (source + built CSS)
 ├─ astryx-themes.ts  generated theme registry
 ├─ lib/
@@ -100,7 +99,8 @@ src/
 ### SMTP
 - **Gmail:** turn on 2-Step Verification, create an **App Password**, and use it as `SMTP_PASS`.
 - **Zoho:** use `smtp.zoho.com` (or `smtp.zoho.in`) on port 465 with an app-specific password.
-- The email logo comes from `EMAIL_LOGO_URL`, falling back to `APP_URL/logo.jpeg`. Email clients need a public URL, so set `APP_URL` to your live domain.
+- The email logo comes from `EMAIL_LOGO_URL`, falling back to `APP_URL/logo.png`, and is shown on a white tile. A value that points at the old black `logo.jpeg` is ignored. Email clients need a public URL, so set `APP_URL` to your live domain.
+- Captains can register with **any valid email address**: Gmail, university or personal. There is no domain restriction.
 
 ### Secrets
 ```bash

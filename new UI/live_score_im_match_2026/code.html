@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Score — IM MATCH 2026</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-blue': '#0B2C6B',
+        'on-royal-blue': '#FFFFFF',
+        'sky-blue': '#1749A2',
+        'on-sky-blue': '#FFFFFF',
+        'tournament-gold': '#F5C518',
+        'on-tournament-gold': '#1A1B20',
+        'bright-gold': '#FACC15',
+        'on-bright-gold': '#1A1B20',
+        'turf-green': '#15803D',
+        'on-turf-green': '#FFFFFF',
+        'tennis-ball': '#84CC16',
+        'on-tennis-ball': '#102000',
+        'navy-footer': '#081E4A',
+        'on-navy-footer': '#FFFFFF',
+        'primary-tint': '#EEF0FF',
+        'primary-border': '#DAE2FF',
+        'gold-tint': '#FFEFCD',
+        'turf-tint': '#C5FFCA',
+        'turf-text': '#005323',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FFDAD6',
+        'light-primary': '#0B2C6B',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#1749A2',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#F1F0F6',
+        'light-on-surface': '#1A1B20',
+        'light-on-surface-muted': '#5E5E63',
+        'light-outline': '#E3E2E8',
+        'light-outline-strong': '#C7C6CC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'score': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes ring-spin { to { transform: rotate(360deg); } }
+    .animate-ring { animation: ring-spin 1.1s linear infinite; }
+    @keyframes live-ping { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.25); } }
+    .animate-live-dot { animation: live-ping 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Preloader Overlay (uses uploaded preloader.mp4; replayable via Intro button) -->
+  <div id="preloader" aria-hidden="true" class="fixed inset-0 z-50 bg-light-surface-card flex flex-col items-center justify-center gap-gutter-md px-gutter-lg transition-opacity duration-surface-enter opacity-0 pointer-events-none">
+    <video id="preloader-video" src="../../uploads/preloader-b54f7d.mp4" muted playsinline preload="auto" class="w-full max-w-lg h-auto object-contain"></video>
+    <div class="flex items-center gap-gutter-md">
+      <span class="font-label text-label-sm text-royal-blue uppercase">Loading Live Scorecard...</span>
+      <button id="skip-preloader-btn" type="button" class="px-3 py-1 rounded border border-light-outline-strong text-light-on-surface-muted hover:text-royal-blue font-label text-label-sm transition-colors">Skip</button>
+    </div>
+  </div>
+
+  <!-- Shared App Shell Header (ONLY Circular IM MATCH 2026 Logo + Title + 5 Core Links) -->
+  <header class="bg-gradient-to-r from-royal-blue to-sky-blue text-on-royal-blue sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin">
+      <div class="flex items-center justify-between h-16 gap-gutter-md">
+        <a href="../live-score/LiveScore.html" class="flex items-center gap-gutter-sm shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA77pPIUC92uKkZ1iEvAN7TLmlgIv5-Ufh-BEFPSQtdOQm8y87Xb_seRlckiO_yYNk1jXme9aMRG78RS-V4djsmXEPFpn1ef7_jikXll8NKEX4Jj5OoRq7zADA6Jd4X3I-bw0kCQm8oeMfsGKZoBl2ArwAfFvoDr93NHpzupVTwnv5izLtW3oLH-zibE1ERIBPOtZJe0NlwrxDaC5viX8B1MCaGegIglXdWm6XM6wmaZDGOYE-X574EVomK" alt="IM MATCH 2026 Logo" class="w-10 h-10 rounded-full object-cover border-2 border-tournament-gold">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-royal-blue tracking-wide">IM MATCH 2026</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../live-score/LiveScore.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold border-b-2 border-tournament-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Score</span>
+          </a>
+          <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Clashes</span>
+          </a>
+          <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Leaderboard</span>
+          </a>
+          <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Registration</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Admin Panel</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-royal-blue hover:bg-navy-footer">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <nav id="mobile-nav" hidden aria-label="Mobile Navigation" class="md:hidden pb-gutter-md flex flex-col gap-gutter-xs border-t border-sky-blue pt-gutter-sm">
+        <a href="../live-score/LiveScore.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold font-label text-label-lg">Live Score</a>
+        <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Clashes</a>
+        <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Leaderboard</a>
+        <a href="../team-registration/TeamRegistration.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Registration</a>
+        <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Admin Panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Tournament Broadcast Strip -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-card border border-light-outline rounded-md px-gutter-md py-2.5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-turf-tint text-turf-text font-label text-label-sm uppercase">
+          <span class="w-2 h-2 rounded-full bg-turf-green animate-live-dot"></span>
+          Live Match 04
+        </span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">SAIBE Ground • University of Kelaniya</span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-2.5 py-0.5 rounded bg-gold-tint text-on-tournament-gold font-label text-label-sm">20 DEC 2026 • 8.00 AM ONWARDS</span>
+        <button id="replay-preloader-btn" type="button" class="hidden sm:inline-flex items-center gap-1 text-royal-blue hover:text-sky-blue font-label text-label-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">replay</span>
+          Intro
+        </button>
+      </div>
+    </div>
+
+    <!-- Google-Style Live Match Header Card -->
+    <section aria-label="Live Match Summary" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm overflow-hidden">
+      <div class="bg-royal-blue text-on-royal-blue px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-tournament-gold">IM MATCH 2026 • Group A • 20 Overs</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">2nd Innings • Target 169</span>
+      </div>
+
+      <div class="p-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+        <!-- Team A (Batting Now) -->
+        <div class="md:col-span-5 flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-primary-tint border border-primary-border">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-full bg-royal-blue text-on-royal-blue flex items-center justify-center font-headline text-headline-md shrink-0">B21</div>
+            <div>
+              <div class="flex items-center gap-gutter-xs">
+                <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue">Batch 21 Titans</h1>
+                <span class="w-2 h-2 rounded-full bg-turf-green" title="Batting"></span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Chasing 169 • 2nd Innings</p>
+            </div>
+          </div>
+          <div class="text-right tabular-nums">
+            <p data-design-text-token="score-hero" class="font-score text-score-hero-mobile md:text-score-hero text-royal-blue leading-none">148/4</p>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted mt-1">16.2 Overs</p>
+          </div>
+        </div>
+
+        <!-- VS & Run Rates -->
+        <div class="md:col-span-2 flex md:flex-col items-center justify-around md:justify-center gap-gutter-sm text-center py-2">
+          <div class="px-3 py-1 rounded-full bg-light-surface-subtle border border-light-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted uppercase">CRR</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums ml-1">9.06</span>
+          </div>
+          <div class="px-3 py-1 rounded-full bg-gold-tint border border-tournament-gold">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-tournament-gold uppercase">RRR</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-tournament-gold tabular-nums ml-1">5.73</span>
+          </div>
+        </div>
+
+        <!-- Team B (Bowled First) -->
+        <div class="md:col-span-5 flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-light-surface-subtle border border-light-outline">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-full bg-navy-footer text-tournament-gold flex items-center justify-center font-headline text-headline-md shrink-0">SA</div>
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">Staff &amp; Alumni XI</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Completed Innings</p>
+            </div>
+          </div>
+          <div class="text-right tabular-nums">
+            <p data-design-text-token="score-hero" class="font-score text-score-hero-mobile md:text-score-hero text-light-on-surface leading-none">168/7</p>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-muted mt-1">20.0 Overs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Banner -->
+      <div class="px-gutter-lg py-2.5 bg-light-surface-subtle border-t border-light-outline flex flex-wrap items-center justify-between gap-gutter-sm">
+        <p data-design-text-token="title-md" class="font-title text-title-md text-turf-text">Batch 21 Titans need 21 runs in 22 balls • Batch 21 Titans won the toss and elected to field</p>
+        <div class="flex items-center gap-1.5 tabular-nums">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted uppercase mr-1">This Over:</span>
+          <span class="w-6 h-6 rounded-full bg-light-surface-card border border-light-outline flex items-center justify-center font-mono text-mono-md text-light-on-surface">1</span>
+          <span class="w-6 h-6 rounded-full bg-turf-green text-on-turf-green flex items-center justify-center font-mono text-mono-md">4</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Tabs: Scorecard / Commentary / Summary -->
+    <section data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm overflow-hidden">
+      <div role="tablist" aria-label="Match scorecard sections" class="flex items-center border-b border-light-outline px-gutter-lg gap-gutter-lg overflow-x-auto">
+        <button role="tab" id="tab-scorecard" aria-selected="true" aria-controls="panel-scorecard" tabindex="0" class="py-3.5 border-b-2 border-royal-blue text-royal-blue whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Scorecard</span>
+        </button>
+        <button role="tab" id="tab-commentary" aria-selected="false" aria-controls="panel-commentary" tabindex="-1" class="py-3.5 border-b-2 border-transparent text-light-on-surface-muted hover:text-royal-blue whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Commentary / Ball-by-Ball</span>
+        </button>
+        <button role="tab" id="tab-summary" aria-selected="false" aria-controls="panel-summary" tabindex="-1" class="py-3.5 border-b-2 border-transparent text-light-on-surface-muted hover:text-royal-blue whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Summary</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: SCORECARD -->
+      <div role="tabpanel" id="panel-scorecard" aria-labelledby="tab-scorecard" tabindex="0" class="p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Batting Table -->
+        <div>
+          <div class="flex items-center justify-between mb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue">Batch 21 Titans Batting</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">148/4 (16.2 Ov)</span>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-card border border-light-outline rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-subtle border-b border-light-outline">
+                  <th scope="col" class="py-2.5 px-gutter-md text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Batsman</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">R</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">B</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">4s</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">6s</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-md text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">SR</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline">
+                <tr class="bg-primary-tint">
+                  <td class="py-3 px-gutter-md">
+                    <div class="flex items-center gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-royal-blue">K. Perera *</span>
+                      <span class="px-1.5 py-0.5 rounded bg-tournament-gold text-on-tournament-gold font-label text-label-sm">Striker</span>
+                    </div>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-turf-text">not out</p>
+                  </td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">64</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">38</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-turf-text font-semibold">7</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-turf-text font-semibold">3</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">168.42</span></td>
+                </tr>
+                <tr class="bg-light-surface-card">
+                  <td class="py-3 px-gutter-md">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">D. Wijesinghe</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-turf-text">not out</p>
+                  </td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">22</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">14</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">2</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">1</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">157.14</span></td>
+                </tr>
+                <tr class="bg-light-surface-card">
+                  <td class="py-3 px-gutter-md">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">N. Jayawardena (c)</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">c Fernando b Silva</p>
+                  </td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">31</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">24</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">4</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">0</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">129.17</span></td>
+                </tr>
+                <tr class="bg-light-surface-card">
+                  <td class="py-3 px-gutter-md">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">S. Gunasekara</span>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">b Ratnayake</p>
+                  </td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">18</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">15</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">2</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">0</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">120.00</span></td>
+                </tr>
+                <tr class="bg-light-surface-subtle">
+                  <td class="py-2.5 px-gutter-md" colspan="5">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Extras</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted ml-2">(b 2, lb 3, w 7, nb 1)</span>
+                  </td>
+                  <td class="py-2.5 px-gutter-md text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">13</span></td>
+                </tr>
+                <tr class="bg-primary-tint">
+                  <td class="py-3 px-gutter-md" colspan="5">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-royal-blue">Total</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted ml-2">(4 wickets, 16.2 overs, RR 9.06)</span>
+                  </td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue">148/4</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bowling Table -->
+        <div>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-royal-blue mb-gutter-sm">Staff &amp; Alumni XI Bowling</h2>
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-card border border-light-outline rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-subtle border-b border-light-outline">
+                  <th scope="col" class="py-2.5 px-gutter-md text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Bowler</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">O</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">M</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">R</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-sm text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">W</span></th>
+                  <th scope="col" class="py-2.5 px-gutter-md text-right text-light-on-surface-muted"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">ECON</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline">
+                <tr class="bg-primary-tint">
+                  <td class="py-3 px-gutter-md">
+                    <div class="flex items-center gap-gutter-xs">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-royal-blue">R. Silva *</span>
+                      <span class="px-1.5 py-0.5 rounded bg-turf-tint text-turf-text font-label text-label-sm">Bowling</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">3.2</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">0</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">28</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-royal-blue">2</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">8.40</span></td>
+                </tr>
+                <tr class="bg-light-surface-card">
+                  <td class="py-3 px-gutter-md"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">M. Ratnayake</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">4.0</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">0</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">29</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-royal-blue">2</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">7.25</span></td>
+                </tr>
+                <tr class="bg-light-surface-card">
+                  <td class="py-3 px-gutter-md"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">T. Fernando</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">4.0</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">0</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">36</span></td>
+                  <td class="py-3 px-gutter-sm text-right tabular-nums"><span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">0</span></td>
+                  <td class="py-3 px-gutter-md text-right tabular-nums"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">9.00</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COMMENTARY / BALL-BY-BALL -->
+      <div role="tabpanel" id="panel-commentary" aria-labelledby="tab-commentary" tabindex="0" hidden class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-md p-gutter-md rounded-md bg-turf-tint border border-turf-green">
+          <span class="px-2.5 py-1 rounded bg-turf-green text-on-turf-green font-mono text-mono-md tabular-nums shrink-0">16.2</span>
+          <div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-turf-text">FOUR! R. Silva to K. Perera</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Cracking cover drive through extra cover! Perera moves to 64* off 38 balls.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-gutter-md p-gutter-md rounded-md bg-light-surface-subtle border border-light-outline">
+          <span class="px-2.5 py-1 rounded bg-light-surface-card border border-light-outline font-mono text-mono-md tabular-nums shrink-0">16.1</span>
+          <div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">1 run • R. Silva to D. Wijesinghe</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">Tucked away neatly to deep square leg for a brisk single.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-gutter-md p-gutter-md rounded-md bg-danger-tint border border-danger">
+          <span class="px-2.5 py-1 rounded bg-danger text-on-danger font-mono text-mono-md tabular-nums shrink-0">15.6</span>
+          <div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-danger">WICKET! M. Ratnayake to N. Jayawardena</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Slower delivery deceives the skipper, lofted straight to long-off! Jayawardena departs for 31.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUMMARY -->
+      <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" tabindex="0" hidden class="p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <div class="p-gutter-md rounded-md bg-light-surface-subtle border border-light-outline">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-royal-blue mb-gutter-sm">Current Partnership</h3>
+          <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">36 runs <span class="text-body-md font-body text-light-on-surface-muted">(21 balls)</span></p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted mt-1">K. Perera 22 (11) • D. Wijesinghe 14 (10)</p>
+        </div>
+        <div class="p-gutter-md rounded-md bg-light-surface-subtle border border-light-outline">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-royal-blue mb-gutter-sm">Fall of Wickets</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">1-24 (3.4) • 2-58 (7.2) • 3-91 (11.1) • 4-112 (13.0)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Shared App Shell Footer (Transparent Logos — NO White Boxes) -->
+  <footer class="bg-navy-footer text-on-navy-footer mt-auto border-t border-sky-blue">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-tournament-gold">IM MATCH 2026</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border mt-1">
+            Industrial Management Science Students&#39; Association, Department of Industrial Management, Faculty of Science, University of Kelaniya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeeaasds3l9hD2SXoZBRe-yobjTLT-m60Lpjjj_D_BNDudzPNAHfLiN9Qo1REJx4ofMComm8u1hu0k2uIFs0an9r316WJ2HRZlykCoAN7cD8vlvRDnWABJCYyUCX42hDInQH2wnhhgJ54G_vnMsEJbW0bg5Dwzx44w8k6XTSTemg9Jt59egEf4jphjKjntb_JO6mmLbTQP9e8tzId5_uaa-uJY_-TrKE0oRDT4sFNNgFwd4i2AkLwLpX0" alt="IMSSA Logo" class="h-10 w-auto object-contain">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE8QHunmpfjJNzOgTel1SQxrcMKe2EF6yEVf-Ey-ZEcnNcUB9y-VJuaxyA2Y7nTxTgcqXUGep0odTD6ViIRzmq-V1FatCzgCNbYXkCWfeVpXWzLpF3tnDY39vaPjqoKpOcl2sQzxXLmYD2p1vqX-9rK2Qe0Qrx4RY04oy-t9H5Y-kc9PRpltq8lzuB5YWgWLqNmiTZtNUAqnByHqrfLcY5BLolcy78kVMBeSB865MLqQfKHvQHYkW-Ba_o" alt="MIT | IT Logo" class="h-9 w-auto object-contain">
+          <!-- Department of Industrial Management Crest (inline transparent SVG) -->
+          <svg class="h-10 w-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-label="Department of Industrial Management Logo">
+            <circle cx="24" cy="24" r="21" stroke="#84CC16" stroke-width="2.5"></circle>
+            <text x="24" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18">IM</text>
+          </svg>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOYx0Ti4rpUpEVIhCsAe6m-f06Ti3anMryHxP7EiKWhuIwqz7pW_uWGDnHL9nXtzWTmv94IBd3QTgU3cpvcsTvOv6l2ZJpNvXWGLUNa-LqMCAofLRxzF2PivskyWxxYVciVtKjlYlb5tEYQ5LAU0DRpI-imU4WiSjgblMxN18Twh0pfae-RIA4iz7OmfIqQ95at7-s25O9dY1WJr5so-gCZS-BLxmlx0PU3Egf4ZUZ3Km67ooxIV39ywtJ" alt="University of Kelaniya Logo" class="h-10 w-auto object-contain">
+        </div>
+      </div>
+      <div class="border-t border-royal-blue pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">© 2026 IM MATCH • SAIBE Ground, University of Kelaniya</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-tournament-gold">20 December 2026 • 8.00 AM Onwards</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile nav toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.hasAttribute('hidden');
+        if (isHidden) { mobileNav.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); }
+        else { mobileNav.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+
+    // Scorecard Tabs
+    const tabs = document.querySelectorAll('[role="tab"]');
+    const panels = document.querySelectorAll('[role="tabpanel"]');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.setAttribute('tabindex', '-1');
+          t.classList.remove('border-royal-blue', 'text-royal-blue');
+          t.classList.add('border-transparent', 'text-light-on-surface-muted');
+        });
+        panels.forEach(p => p.setAttribute('hidden', ''));
+        tab.setAttribute('aria-selected', 'true');
+        tab.setAttribute('tabindex', '0');
+        tab.classList.add('border-royal-blue', 'text-royal-blue');
+        tab.classList.remove('border-transparent', 'text-light-on-surface-muted');
+        const target = document.getElementById(tab.getAttribute('aria-controls'));
+        if (target) target.removeAttribute('hidden');
+      });
+    });
+
+    // Replayable Preloader Video
+    const preloader = document.getElementById('preloader');
+    const preloaderVideo = document.getElementById('preloader-video');
+    const replayBtn = document.getElementById('replay-preloader-btn');
+    const skipBtn = document.getElementById('skip-preloader-btn');
+    function hidePreloader() {
+      if (!preloader) return;
+      preloader.classList.add('opacity-0', 'pointer-events-none');
+      if (preloaderVideo) preloaderVideo.pause();
+    }
+    if (replayBtn && preloader && preloaderVideo) {
+      replayBtn.addEventListener('click', () => {
+        preloader.classList.remove('opacity-0', 'pointer-events-none');
+        preloaderVideo.currentTime = 0;
+        preloaderVideo.play().catch(() => {});
+      });
+      preloaderVideo.addEventListener('ended', hidePreloader);
+    }
+    if (skipBtn) skipBtn.addEventListener('click', hidePreloader);
+  </script>
+
+
+</body></html>

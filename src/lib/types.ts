@@ -116,7 +116,22 @@ export interface LeaderRow {
   sub?: string;
 }
 
+export interface StandingRow {
+  teamId: string;
+  team: string;
+  shortName?: string;
+  played: number;
+  won: number;
+  lost: number;
+  tied: number;
+  noResult: number;
+  points: number;
+  /** Net run rate, rounded to 3 decimals. */
+  nrr: number;
+}
+
 export interface TournamentStats {
+  standings: StandingRow[];
   topRuns: LeaderRow[];
   topWickets: LeaderRow[];
   highestStrikeRate: LeaderRow[];

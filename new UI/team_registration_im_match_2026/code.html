@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Registration — IM MATCH 2026</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-blue': '#0B2C6B',
+        'on-royal-blue': '#FFFFFF',
+        'sky-blue': '#1749A2',
+        'on-sky-blue': '#FFFFFF',
+        'tournament-gold': '#F5C518',
+        'on-tournament-gold': '#1A1B20',
+        'bright-gold': '#FACC15',
+        'on-bright-gold': '#1A1B20',
+        'turf-green': '#15803D',
+        'on-turf-green': '#FFFFFF',
+        'tennis-ball': '#84CC16',
+        'on-tennis-ball': '#102000',
+        'navy-footer': '#081E4A',
+        'on-navy-footer': '#FFFFFF',
+        'primary-tint': '#EEF0FF',
+        'primary-border': '#DAE2FF',
+        'gold-tint': '#FFEFCD',
+        'turf-tint': '#C5FFCA',
+        'turf-text': '#005323',
+        'danger': '#BA1A1A',
+        'on-danger': '#FFFFFF',
+        'danger-tint': '#FFDAD6',
+        'light-primary': '#0B2C6B',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#1749A2',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#F1F0F6',
+        'light-on-surface': '#1A1B20',
+        'light-on-surface-muted': '#5E5E63',
+        'light-outline': '#E3E2E8',
+        'light-outline-strong': '#C7C6CC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'score': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="bg-gradient-to-r from-royal-blue to-sky-blue text-on-royal-blue sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin">
+      <div class="flex items-center justify-between h-16 gap-gutter-md">
+        <a href="../live-score/LiveScore.html" class="flex items-center gap-gutter-sm shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA77pPIUC92uKkZ1iEvAN7TLmlgIv5-Ufh-BEFPSQtdOQm8y87Xb_seRlckiO_yYNk1jXme9aMRG78RS-V4djsmXEPFpn1ef7_jikXll8NKEX4Jj5OoRq7zADA6Jd4X3I-bw0kCQm8oeMfsGKZoBl2ArwAfFvoDr93NHpzupVTwnv5izLtW3oLH-zibE1ERIBPOtZJe0NlwrxDaC5viX8B1MCaGegIglXdWm6XM6wmaZDGOYE-X574EVomK" alt="IM MATCH 2026 Logo" class="w-10 h-10 rounded-full object-cover border-2 border-tournament-gold">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-royal-blue tracking-wide">IM MATCH 2026</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Live Score</span>
+          </a>
+          <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Clashes</span>
+          </a>
+          <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Leaderboard</span>
+          </a>
+          <a href="../team-registration/TeamRegistration.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold border-b-2 border-tournament-gold transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Registration</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Admin Panel</span>
+          </a>
+        </nav>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded text-on-royal-blue hover:bg-navy-footer">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav" hidden aria-label="Mobile Navigation" class="md:hidden pb-gutter-md flex flex-col gap-gutter-xs border-t border-sky-blue pt-gutter-sm">
+        <a href="../live-score/LiveScore.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Live Score</a>
+        <a href="../team-clashes/TeamClashes.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Team Clashes</a>
+        <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Leaderboard</a>
+        <a href="../team-registration/TeamRegistration.html" aria-current="page" class="px-3 py-2 rounded bg-navy-footer text-tournament-gold font-label text-label-lg">Team Registration</a>
+        <a href="../admin-panel/AdminPanel.html" class="px-3 py-2 rounded text-on-royal-blue hover:bg-navy-footer font-label text-label-lg">Admin Panel</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <!-- Header & Stepper -->
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-2.5 py-0.5 rounded-full bg-turf-tint text-turf-text font-label text-label-sm uppercase">Registration Open</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">IM MATCH 2026 • SAIBE Ground</span>
+      </div>
+      <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-royal-blue">Register Your Team</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted">We&#39;ll email a 6-digit code to verify the captain before your team is saved.</p>
+
+      <!-- 3-Step Indicator -->
+      <div class="grid grid-cols-3 gap-gutter-sm mt-gutter-sm">
+        <div id="step-pill-1" class="flex items-center gap-gutter-xs p-2.5 rounded-md bg-royal-blue text-on-royal-blue">
+          <span class="w-6 h-6 rounded-full bg-tournament-gold text-on-tournament-gold flex items-center justify-center font-label text-label-sm">1</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Team details</span>
+        </div>
+        <div id="step-pill-2" class="flex items-center gap-gutter-xs p-2.5 rounded-md bg-light-surface-card border border-light-outline text-light-on-surface-muted">
+          <span class="w-6 h-6 rounded-full bg-light-surface-subtle text-light-on-surface flex items-center justify-center font-label text-label-sm">2</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Verify email</span>
+        </div>
+        <div id="step-pill-3" class="flex items-center gap-gutter-xs p-2.5 rounded-md bg-light-surface-card border border-light-outline text-light-on-surface-muted">
+          <span class="w-6 h-6 rounded-full bg-light-surface-subtle text-light-on-surface flex items-center justify-center font-label text-label-sm">3</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Done</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: TEAM DETAILS FORM -->
+    <form id="step-1-form" class="flex flex-col gap-gutter-lg">
+
+      <!-- Team Section -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue border-b border-light-outline pb-gutter-xs">Team</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Team name <span class="text-danger">• Required</span></span>
+            <input id="team-name" type="text" required placeholder="e.g., Batch 21 Titans" class="w-full px-3 py-2.5 rounded bg-light-surface-card border border-light-outline-strong text-body-md focus:outline-none focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+          </label>
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Short name</span>
+            <input id="short-name" type="text" maxlength="5" placeholder="e.g., B21" class="w-full px-3 py-2.5 rounded bg-light-surface-card border border-light-outline-strong text-body-md uppercase focus:outline-none focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+          </label>
+        </div>
+      </section>
+
+      <!-- Captain Section -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue border-b border-light-outline pb-gutter-xs">Captain</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Captain name <span class="text-danger">• Required</span></span>
+            <input id="captain-name" type="text" required placeholder="Full name" class="w-full px-3 py-2.5 rounded bg-light-surface-card border border-light-outline-strong text-body-md focus:outline-none focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+          </label>
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Phone <span class="text-danger">• Required</span></span>
+            <input id="captain-phone" type="tel" inputmode="numeric" required placeholder="07X XXX XXXX" class="w-full px-3 py-2.5 rounded bg-light-surface-card border border-light-outline-strong text-body-md tabular-nums focus:outline-none focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+          </label>
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Captain email <span class="text-danger">• Required</span></span>
+            <input id="captain-email" type="email" required placeholder="captain@kln.ac.lk" aria-describedby="email-hint" class="w-full px-3 py-2.5 rounded bg-light-surface-card border border-light-outline-strong text-body-md focus:outline-none focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+            <span id="email-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">The verification code is sent here.</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Squad Section (Minimum 6 players, up to 20) -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline pb-gutter-xs">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-royal-blue">Squad (<span id="squad-count">6</span>/20)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Minimum 6 players required</p>
+          </div>
+          <button id="add-player-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-light-surface-card text-royal-blue border border-light-outline-strong hover:bg-primary-tint transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add player</span>
+          </button>
+        </div>
+
+        <div id="squad-list" class="flex flex-col gap-gutter-sm">
+          <!-- 6 initial players -->
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">1</span>
+            <input type="text" required placeholder="Player 1 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 1 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">2</span>
+            <input type="text" required placeholder="Player 2 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 2 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">3</span>
+            <input type="text" required placeholder="Player 3 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 3 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">4</span>
+            <input type="text" required placeholder="Player 4 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 4 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">5</span>
+            <input type="text" required placeholder="Player 5 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 5 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-12 gap-gutter-sm items-center">
+            <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">6</span>
+            <input type="text" required placeholder="Player 6 name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+            <select aria-label="Player 6 role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+              <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex justify-end">
+        <button id="send-otp-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3 rounded bg-royal-blue text-on-royal-blue hover:bg-sky-blue transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Send verification code</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- STEP 2: EMAIL OTP VERIFICATION -->
+    <section id="step-2-otp" hidden class="bg-light-surface-card border border-light-outline rounded-md shadow-sm p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+      <div class="w-14 h-14 rounded-full bg-primary-tint text-royal-blue flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-lg">mark_email_read</span>
+      </div>
+      <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-royal-blue">Verify Captain Email</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted max-w-md">
+        Enter the 6-digit verification code sent to <strong id="display-email" class="text-light-on-surface">captain@kln.ac.lk</strong>.
+      </p>
+      <input id="otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="000000" class="w-48 text-center font-mono text-headline-md tracking-widest px-4 py-3 rounded border border-light-outline-strong focus:border-royal-blue focus:ring-2 focus:ring-primary-border">
+      <div class="flex items-center gap-gutter-md mt-gutter-sm">
+        <button id="back-to-step-1" type="button" class="px-gutter-md py-2.5 rounded border border-light-outline-strong text-light-on-surface font-label text-label-lg">Edit details</button>
+        <button id="verify-otp-btn" type="button" class="px-gutter-lg py-2.5 rounded bg-royal-blue text-on-royal-blue hover:bg-sky-blue font-label text-label-lg">Verify &amp; Register Team</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: DONE -->
+    <section id="step-3-done" hidden class="bg-light-surface-card border border-turf-green rounded-md shadow-sm p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+      <div class="w-14 h-14 rounded-full bg-turf-tint text-turf-text flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-lg">check_circle</span>
+      </div>
+      <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-turf-text">Team Registered!</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted max-w-md">
+        Your squad is confirmed for IM MATCH 2026 on 20 December at SAIBE Ground, 8.00 AM onwards.
+      </p>
+      <a href="../team-clashes/TeamClashes.html" class="px-gutter-lg py-2.5 rounded bg-royal-blue text-on-royal-blue font-label text-label-lg">View Team Clashes</a>
+    </section>
+
+  </main>
+
+  <!-- Shared App Shell Footer -->
+  <footer class="bg-navy-footer text-on-navy-footer mt-auto border-t border-sky-blue">
+    <div class="max-w-6xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-tournament-gold">IM MATCH 2026</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border mt-1">
+            Industrial Management Science Students&#39; Association, Department of Industrial Management, Faculty of Science, University of Kelaniya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeeaasds3l9hD2SXoZBRe-yobjTLT-m60Lpjjj_D_BNDudzPNAHfLiN9Qo1REJx4ofMComm8u1hu0k2uIFs0an9r316WJ2HRZlykCoAN7cD8vlvRDnWABJCYyUCX42hDInQH2wnhhgJ54G_vnMsEJbW0bg5Dwzx44w8k6XTSTemg9Jt59egEf4jphjKjntb_JO6mmLbTQP9e8tzId5_uaa-uJY_-TrKE0oRDT4sFNNgFwd4i2AkLwLpX0" alt="IMSSA Logo" class="h-10 w-auto object-contain">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAE8QHunmpfjJNzOgTel1SQxrcMKe2EF6yEVf-Ey-ZEcnNcUB9y-VJuaxyA2Y7nTxTgcqXUGep0odTD6ViIRzmq-V1FatCzgCNbYXkCWfeVpXWzLpF3tnDY39vaPjqoKpOcl2sQzxXLmYD2p1vqX-9rK2Qe0Qrx4RY04oy-t9H5Y-kc9PRpltq8lzuB5YWgWLqNmiTZtNUAqnByHqrfLcY5BLolcy78kVMBeSB865MLqQfKHvQHYkW-Ba_o" alt="MIT | IT Logo" class="h-9 w-auto object-contain">
+          <svg class="h-10 w-10 shrink-0" viewBox="0 0 48 48" fill="none" aria-label="Department of Industrial Management Logo">
+            <circle cx="24" cy="24" r="21" stroke="#84CC16" stroke-width="2.5"></circle>
+            <text x="24" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="18">IM</text>
+          </svg>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOYx0Ti4rpUpEVIhCsAe6m-f06Ti3anMryHxP7EiKWhuIwqz7pW_uWGDnHL9nXtzWTmv94IBd3QTgU3cpvcsTvOv6l2ZJpNvXWGLUNa-LqMCAofLRxzF2PivskyWxxYVciVtKjlYlb5tEYQ5LAU0DRpI-imU4WiSjgblMxN18Twh0pfae-RIA4iz7OmfIqQ95at7-s25O9dY1WJr5so-gCZS-BLxmlx0PU3Egf4ZUZ3Km67ooxIV39ywtJ" alt="University of Kelaniya Logo" class="h-10 w-auto object-contain">
+        </div>
+      </div>
+      <div class="border-t border-royal-blue pt-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary-border">© 2026 IM MATCH • SAIBE Ground, University of Kelaniya</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-tournament-gold">20 December 2026 • 8.00 AM Onwards</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileNav.hasAttribute('hidden');
+        if (isHidden) { mobileNav.removeAttribute('hidden'); menuBtn.setAttribute('aria-expanded', 'true'); }
+        else { mobileNav.setAttribute('hidden', ''); menuBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+
+    // Add player row (up to 20)
+    let playerCount = 6;
+    const squadList = document.getElementById('squad-list');
+    const squadCountEl = document.getElementById('squad-count');
+    document.getElementById('add-player-btn').addEventListener('click', () => {
+      if (playerCount >= 20) return;
+      playerCount++;
+      squadCountEl.textContent = playerCount;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-gutter-sm items-center';
+      row.innerHTML = `
+        <span class="col-span-1 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">${playerCount}</span>
+        <input type="text" required placeholder="Player ${playerCount} name" class="col-span-7 px-3 py-2 rounded border border-light-outline-strong text-body-md focus:border-royal-blue">
+        <select aria-label="Player ${playerCount} role" class="col-span-4 px-3 py-2 rounded border border-light-outline-strong text-body-md bg-light-surface-card focus:border-royal-blue">
+          <option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicketkeeper</option>
+        </select>
+      `;
+      squadList.appendChild(row);
+    });
+
+    // Multi-step OTP flow
+    const step1 = document.getElementById('step-1-form');
+    const step2 = document.getElementById('step-2-otp');
+    const step3 = document.getElementById('step-3-done');
+    step1.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('captain-email').value || 'captain@kln.ac.lk';
+      document.getElementById('display-email').textContent = email;
+      step1.setAttribute('hidden', '');
+      step2.removeAttribute('hidden');
+      document.getElementById('step-pill-2').className = 'flex items-center gap-gutter-xs p-2.5 rounded-md bg-royal-blue text-on-royal-blue';
+    });
+    document.getElementById('back-to-step-1').addEventListener('click', () => {
+      step2.setAttribute('hidden', '');
+      step1.removeAttribute('hidden');
+    });
+    document.getElementById('verify-otp-btn').addEventListener('click', () => {
+      step2.setAttribute('hidden', '');
+      step3.removeAttribute('hidden');
+      document.getElementById('step-pill-3').className = 'flex items-center gap-gutter-xs p-2.5 rounded-md bg-turf-green text-on-turf-green';
+    });
+  </script>
+
+
+</body></html>

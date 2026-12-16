@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Fixtures } from "./Fixtures";
-import { MatchCardSkeleton } from "@/components/match/MatchCard";
+import { CardSkeleton } from "@/components/ui/stitch";
 
-export const metadata: Metadata = { title: "Fixtures & Results" };
+export const metadata: Metadata = { title: "Team Clashes" };
 
 export default function Page() {
   return (
-    <Suspense fallback={<MatchCardSkeleton />}>
+    <Suspense fallback={<CardSkeleton />}>
       <Fixtures />
     </Suspense>
   );

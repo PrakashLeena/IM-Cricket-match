@@ -2,74 +2,65 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ExternalLink, Flag, Play, Square, Undo2, Wrench } from "lucide-react";
-import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@astryxdesign/core/Icon";
-import { Card } from "@astryxdesign/core/Card";
-import { Text } from "@astryxdesign/core/Text";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Spinner } from "@astryxdesign/core/Spinner";
-import { Selector } from "@astryxdesign/core/Selector";
-import { NumberInput } from "@astryxdesign/core/NumberInput";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Banner } from "@astryxdesign/core/Banner";
-import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { useMatch } from "@/lib/client";
 import { cn } from "@/lib/cn";
 import { teamName } from "@/lib/cricket";
-import { DISMISSAL_KINDS, type DismissalKind } from "@/lib/site";
+import { DISMISSAL_KINDS, MATCH_STATUSES, type DismissalKind } from "@/lib/site";
 import type { Innings, MatchJSON } from "@/lib/types";
-import { Alert } from "@/components/forms/SquadEditor";
-import { LivePanel, MatchHero, Scorecard } from "@/components/match/Scorecard";
+import { MatchTabs } from "@/components/match/Scorecard";
+import { Alert, BallChip, Button, Card, Field, Input, PageTitle, Segmented, Select, Spinner } from "@/components/ui/stitch";
 import { useAdmin } from "./AdminGate";
 
 type Extra = "none" | "wide" | "noball" | "bye" | "legbye";
 const EXTRA_HELP: Record<Extra, string> = {
-  none: "",
-  wide: "Wide: 1 run is added automatically. Tap the extra runs taken (usually 0).",
-  noball: "No-ball: 1 run is added automatically. Tap the runs scored off the bat.",
+  none: "Tap the runs scored off the bat.",
+  wide: "Wide: 1 run is added automatically — tap any extra runs taken (e.g. 4 for wide + boundary).",
+  noball: "No-ball: 1 run is added automatically — tap the runs scored off the bat.",
   bye: "Tap the number of byes run.",
   legbye: "Tap the number of leg byes run.",
 };
 const CUSTOM = "__custom";
+const statusLabel = (s: string) => s.replace("_", " ").replace(/^./, (c) => c.toUpperCase());
 
 function squadOf(m: MatchJSON, teamId: string) {
   return (String(m.teamAInfo?._id) === teamId ? m.teamAInfo : m.teamBInfo)?.players ?? [];
 }
 
-type Opt = { value: string; label: string; description?: string; disabled?: boolean };
+type Opt = { value: string; label: string; disabled?: boolean };
 
-/** Player picker: squad list plus a free-text "other player" escape hatch. */
-function PlayerPicker({ label, value, options, onChange, isDisabled }: { label: string; value: string | null; options: Opt[]; onChange: (v: string) => void; isDisabled?: boolean }) {
+/** Squad dropdown with a free-text "other player" escape hatch. */
+function PlayerPicker({ label, value, options, onChange, disabled }: { label: string; value: string | null; options: Opt[]; onChange: (v: string) => void; disabled?: boolean }) {
   const [custom, setCustom] = useState<string | null>(null);
-  if (custom !== null)
-    return (
-      <TextInput
-        label={label}
-        placeholder="Type a name, press Enter"
-        hasAutoFocus
-        value={custom}
-        onChange={setCustom}
-        onEnter={() => {
-          if (custom.trim()) onChange(custom.trim());
-          setCustom(null);
-        }}
-        description="Press Enter to confirm"
-      />
-    );
   return (
-    <Selector
-      label={label}
-      hasSearch
-      value={value ?? undefined}
-      isDisabled={isDisabled}
-      placeholder="Select…"
-      presentation="adaptive"
-      status={value ? undefined : { type: "warning" }}
-      onChange={(v) => (v === CUSTOM ? setCustom("") : v && onChange(v))}
-      options={[...options, { type: "divider" as const }, { value: CUSTOM, label: "+ Other player…" }]}
-    />
+    <Field label={label} hint={custom !== null ? "Press Enter to confirm" : undefined}>
+      {custom !== null ? (
+        <Input
+          autoFocus
+          placeholder="Type a name"
+          value={custom}
+          onChange={(e) => setCustom(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (custom.trim()) onChange(custom.trim());
+              setCustom(null);
+            }
+            if (e.key === "Escape") setCustom(null);
+          }}
+          onBlur={() => setCustom(null)}
+        />
+      ) : (
+        <Select
+          value={value ?? ""}
+          disabled={disabled}
+          placeholder="Select player…"
+          className={cn(!value && "border-tournament-gold bg-gold-tint")}
+          onChange={(e) => (e.target.value === CUSTOM ? setCustom("") : e.target.value && onChange(e.target.value))}
+          options={[...options, { value: CUSTOM, label: "+ Other player…" }]}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -81,52 +72,45 @@ export function ScoringConsole() {
   const [error, setError] = useState("");
   const [extra, setExtra] = useState<Extra>("none");
   const [wicketOpen, setWicketOpen] = useState(false);
-  const [wk, setWk] = useState<{ kind: DismissalKind; playerOut: string; fielder: string; runs: number }>({ kind: "bowled", playerOut: "", fielder: "", runs: 0 });
+  const [wk, setWk] = useState<{ kind: DismissalKind; playerOut: string; fielder: string; runs: string }>({ kind: "bowled", playerOut: "", fielder: "", runs: "0" });
   const [toss, setToss] = useState<{ winner: string; decision: "bat" | "bowl" }>({ winner: "", decision: "bat" });
+  const [fixOpen, setFixOpen] = useState(false);
   const [fix, setFix] = useState({ runs: "", wickets: "", overs: "" });
   const [confirm, setConfirm] = useState<null | "end" | "finish">(null);
 
-  if (isLoading || !data)
-    return (
-      <span className="grid place-items-center py-16">
-        <Spinner size="xl" />
-      </span>
-    );
+  if (isLoading || !data) return <Spinner className="py-16" />;
   const m = data.match;
   const inn: Innings | undefined = m.innings[m.currentInnings];
   const finished = m.status === "completed" || m.status === "abandoned";
 
-  async function act(body: Record<string, unknown>) {
+  async function run<T>(fn: () => Promise<T>) {
     setBusy(true);
     setError("");
     try {
+      return await fn();
+    } catch (e) {
+      setError((e as Error).message);
+      return undefined;
+    } finally {
+      setBusy(false);
+    }
+  }
+  const act = (body: Record<string, unknown>) =>
+    run(async () => {
       const r = await call<{ match: MatchJSON }>(`/api/admin/matches/${id}/score`, { method: "POST", body });
       mutate({ match: r.match }, { revalidate: false });
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(12);
+      navigator.vibrate?.(12);
       return true;
-    } catch (e) {
-      setError((e as Error).message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveToss() {
-    setBusy(true);
-    setError("");
-    try {
-      const r = await call<{ match: MatchJSON }>(`/api/admin/matches/${id}`, { method: "PATCH", body: { toss } });
+    });
+  const patch = (body: Record<string, unknown>) =>
+    run(async () => {
+      const r = await call<{ match: MatchJSON }>(`/api/admin/matches/${id}`, { method: "PATCH", body });
       mutate({ match: r.match }, { revalidate: false });
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
+      return true;
+    });
 
-  const ball = async (runs: number) => {
-    if (await act({ type: "ball", runs, extra })) setExtra("none");
+  const ball = async (runs: number, kind: Extra = extra) => {
+    if (await act({ type: "ball", runs, extra: kind })) setExtra("none");
   };
 
   const batting = inn ? squadOf(m, inn.battingTeam) : [];
@@ -136,207 +120,302 @@ export function ScoringConsole() {
     const names = new Set([...batting.map((p) => p.name), ...(inn?.batting.map((b) => b.name) ?? [])]);
     return [...names].map((name) => {
       const b = inn?.batting.find((x) => x.name === name);
-      return { value: name, label: name, description: b ? (b.isOut ? `Out · ${b.runs}(${b.balls})` : `${b.runs} (${b.balls})`) : undefined, disabled: b?.isOut || name === other };
+      return { value: name, label: b ? `${name} — ${b.isOut ? "out " : ""}${b.runs} (${b.balls})` : name, disabled: b?.isOut || name === other };
     });
   };
   const bowlerOpts: Opt[] = [...new Set([...bowling.map((p) => p.name), ...(inn?.bowling.map((b) => b.name) ?? [])])].map((name) => {
     const b = inn?.bowling.find((x) => x.name === name);
     const blocked = name === inn?.lastOverBowler && (inn?.balls ?? 0) % 6 === 0;
-    return { value: name, label: name, description: blocked ? "Bowled the last over" : b ? `${b.overs}-${b.maidens}-${b.runs}-${b.wickets}` : undefined, disabled: blocked };
+    return { value: name, label: `${name}${b ? ` — ${b.overs}-${b.maidens}-${b.runs}-${b.wickets}` : ""}${blocked ? " (bowled last over)" : ""}`, disabled: blocked };
   });
   const ready = Boolean(inn && !inn.completed && inn.striker && inn.nonStriker && inn.currentBowler);
-  const tossWinner = toss.winner || m.toss.winner || "";
+  const striker = inn?.batting.find((b) => b.name === inn.striker);
+  const bowler = inn?.bowling.find((b) => b.name === (inn.currentBowler || inn.lastOverBowler));
+  const scoreBtn = "rounded-lg py-4 font-headline text-headline-lg nums transition-colors duration-[120ms] active:scale-95 disabled:pointer-events-none disabled:opacity-40";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-2">
-        <Button label="All matches" variant="ghost" size="sm" href="/admin" icon={<Icon icon={ArrowLeft} />} />
-        <Button label="Public view" variant="ghost" size="sm" href={`/matches/${id}`} target="_blank" endContent={<Icon icon={ExternalLink} size="sm" />} />
+        <Button variant="ghost" size="sm" href="/admin" icon={<ArrowLeft className="h-4 w-4" />}>
+          All matches
+        </Button>
+        <a href={`/matches/${id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-label-lg font-semibold text-royal-blue hover:text-sky-blue">
+          Public view <ExternalLink className="h-3.5 w-3.5" />
+        </a>
       </div>
-      <MatchHero m={m} />
-      {error && <Alert>{error}</Alert>}
 
-      {/* ---------- Pre-match ---------- */}
+      <PageTitle
+        title="Live Scoring Console"
+        subtitle="Tap any ball outcome to recalculate team score, batsman SR and bowler economy in real time."
+        actions={
+          <label className="flex items-center gap-2">
+            <span className="text-label-sm font-semibold uppercase text-muted">Status:</span>
+            <Select
+              aria-label="Match status"
+              className="w-auto py-1.5 font-semibold text-royal-blue"
+              value={m.status}
+              disabled={busy}
+              onChange={(e) => patch({ status: e.target.value })}
+              options={MATCH_STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))}
+            />
+          </label>
+        }
+      />
+
+      {/* Scoreboard strip */}
+      <section className="grid animate-surface-enter grid-cols-1 items-center gap-6 rounded-xl bg-royal-blue p-6 text-white shadow-sm md:grid-cols-3">
+        <div>
+          <span className="text-label-sm font-semibold uppercase text-tournament-gold">
+            {inn ? (inn.completed ? "Innings complete" : "Batting") : "Not started"} • {m.title}
+          </span>
+          <h2 className="mt-1 font-headline text-headline-lg text-white">{inn ? teamName(m, inn.battingTeam) : `${m.teamAInfo?.name} vs ${m.teamBInfo?.name}`}</h2>
+        </div>
+        <div className="text-left nums md:text-center">
+          <p key={inn ? `${inn.runs}/${inn.wickets}` : "0"} className="animate-score-pop font-headline text-score leading-none text-tournament-gold">
+            {inn ? `${inn.runs}/${inn.wickets}` : "—"}
+          </p>
+          <p className="mt-1 text-label-lg font-semibold text-primary-border">
+            {inn ? `${inn.overs} Overs • CRR ${inn.runRate.toFixed(2)}${inn.target ? ` • Target ${inn.target}` : ""}` : `${m.oversPerInnings} overs per side`}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1 nums md:items-end">
+          <p className="text-body-md text-white">
+            Striker: <strong>{striker ? `${striker.name}* ${striker.runs} (${striker.balls})` : "—"}</strong>
+            {striker && ` • SR ${striker.strikeRate.toFixed(2)}`}
+          </p>
+          <p className="text-body-sm text-primary-border">
+            Bowler: {bowler ? `${bowler.name} ${bowler.overs}-${bowler.maidens}-${bowler.runs}-${bowler.wickets} • Econ ${bowler.economy.toFixed(2)}` : "—"}
+          </p>
+          {inn && !inn.completed && (
+            <span className="mt-1 flex items-center gap-1">
+              {inn.thisOver.map((b, i) => (
+                <BallChip key={`${i}-${b}`} v={b} size="sm" />
+              ))}
+            </span>
+          )}
+        </div>
+      </section>
+
+      {error && <Alert>{error}</Alert>}
+      {finished && <Alert kind="success">{m.result || "Match completed."} Use Undo if the last action was a mistake.</Alert>}
+
+      {/* Pre-match: toss & start */}
       {!inn && !finished && (
-        <Card padding={5} className="glass animate-fade-up">
-          <div className="flex flex-col gap-4">
-            <Heading level={2}>Toss &amp; start</Heading>
-            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-              <Selector
-                label="Toss winner"
-                value={tossWinner || undefined}
-                onChange={(v) => v && setToss({ ...toss, winner: v })}
+        <Card className="flex animate-surface-enter flex-col gap-4 p-6">
+          <h2 className="border-b border-outline pb-1 font-headline text-headline-md text-royal-blue">Toss &amp; Start</h2>
+          <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]">
+            <Field label="Toss winner">
+              <Select
+                value={toss.winner || m.toss.winner || ""}
+                onChange={(e) => setToss({ ...toss, winner: e.target.value })}
+                placeholder="Select team…"
                 options={[
                   { value: m.teamA, label: m.teamAInfo?.name ?? "Team A" },
                   { value: m.teamB, label: m.teamBInfo?.name ?? "Team B" },
                 ]}
               />
-              <SegmentedControl label="Toss decision" value={toss.decision} onChange={(v) => setToss({ ...toss, decision: v as "bat" | "bowl" })} layout="fill">
-                <SegmentedControlItem value="bat" label="Bat first" />
-                <SegmentedControlItem value="bowl" label="Bowl first" />
-              </SegmentedControl>
-              <Button label="Save toss" variant="secondary" isDisabled={busy || !toss.winner} onClick={saveToss} />
-            </div>
-            <Text color="secondary">{m.toss.winner ? m.summary : "Without a toss, Team A bats first."}</Text>
-            <Button label="Start 1st innings" variant="primary" size="lg" width="100%" isLoading={busy} icon={<Icon icon={Play} />} onClick={() => act({ type: "start_innings" })} />
+            </Field>
+            <Field label="Elected to">
+              <Select value={toss.decision} onChange={(e) => setToss({ ...toss, decision: e.target.value as "bat" | "bowl" })} options={[{ value: "bat", label: "Bat first" }, { value: "bowl", label: "Field first" }]} />
+            </Field>
+            <Button variant="secondary" disabled={busy || !toss.winner} onClick={() => patch({ toss })}>
+              Save toss
+            </Button>
           </div>
+          <p className="text-body-md text-muted">{m.toss.winner ? m.summary : "Without a toss, Team A bats first."}</p>
+          <Button size="lg" block loading={busy} icon={<Play className="h-4 w-4" />} onClick={() => act({ type: "start_innings" })}>
+            Start 1st innings
+          </Button>
         </Card>
       )}
+
       {inn?.completed && m.currentInnings === 0 && !finished && (
-        <Banner
-          status="info"
-          title={`Innings break — ${teamName(m, inn.bowlingTeam)} need ${inn.runs + 1} to win`}
-          collapsible={false}
-          endContent={<Button label="Start 2nd innings" variant="primary" isLoading={busy} icon={<Icon icon={Play} />} onClick={() => act({ type: "start_innings" })} />}
-        />
+        <Card className="flex animate-surface-enter flex-wrap items-center justify-between gap-3 border-tournament-gold bg-gold-tint p-4">
+          <p className="text-title-md font-semibold text-on-gold">
+            Innings break — {teamName(m, inn.bowlingTeam)} need {inn.runs + 1} to win
+          </p>
+          <Button loading={busy} icon={<Play className="h-4 w-4" />} onClick={() => act({ type: "start_innings" })}>
+            Start 2nd innings
+          </Button>
+        </Card>
       )}
 
-      {/* ---------- Live scoring ---------- */}
+      {/* Live scoring */}
       {inn && !inn.completed && !finished && (
-        <>
-          <Card padding={4} className="glass">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <PlayerPicker label="Striker *" value={inn.striker} options={batterOpts("striker")} onChange={(v) => act({ type: "set_crease", striker: v })} isDisabled={busy} />
-              <PlayerPicker label="Non-striker" value={inn.nonStriker} options={batterOpts("nonStriker")} onChange={(v) => act({ type: "set_crease", nonStriker: v })} isDisabled={busy} />
-              <PlayerPicker label="Bowler" value={inn.currentBowler} options={bowlerOpts} onChange={(v) => act({ type: "set_crease", bowler: v })} isDisabled={busy} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Card className={cn("flex flex-col gap-4 p-6 lg:col-span-7", !ready && "opacity-80")}>
+            <div className="flex items-center justify-between border-b border-outline pb-1">
+              <h2 className="font-headline text-headline-md text-royal-blue">Ball Outcome</h2>
+              <Button variant="tint" size="sm" disabled={busy} icon={<ArrowLeftRight className="h-4 w-4" />} onClick={() => act({ type: "swap_strike" })}>
+                Swap Strike
+              </Button>
             </div>
-          </Card>
-
-          <Card padding={4} className={cn("glass transition-opacity", !ready && "opacity-70")}>
-            <div className="flex flex-col gap-4">
-              <span className="max-w-full overflow-x-auto no-scrollbar">
-                <SegmentedControl label="Delivery type" value={extra} onChange={(v) => setExtra(v as Extra)}>
-                  <SegmentedControlItem value="none" label="Normal" />
-                  <SegmentedControlItem value="wide" label="Wide" />
-                  <SegmentedControlItem value="noball" label="No ball" />
-                  <SegmentedControlItem value="bye" label="Bye" />
-                  <SegmentedControlItem value="legbye" label="Leg bye" />
-                </SegmentedControl>
-              </span>
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-                {[0, 1, 2, 3, 4, 6, 5].map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    disabled={!ready || busy}
-                    onClick={() => ball(r)}
-                    aria-label={`${r} run${r === 1 ? "" : "s"}${extra !== "none" ? ` (${extra})` : ""}`}
-                    className={cn(
-                      "display h-16 rounded-2xl text-3xl transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:pointer-events-none disabled:opacity-40",
-                      r === 4 ? "bg-accent-bg text-on-accent" : r === 6 ? "bg-purple-600 text-white" : "border border-border bg-surface text-primary"
-                    )}
-                  >
-                    {r === 0 && extra === "none" ? "•" : r}
-                  </button>
-                ))}
+            <Segmented
+              label="Delivery type"
+              value={extra}
+              onChange={setExtra}
+              items={[
+                { value: "none", label: "Normal" },
+                { value: "wide", label: "Wide +" },
+                { value: "noball", label: "No ball +" },
+                { value: "bye", label: "Bye" },
+                { value: "legbye", label: "Leg bye" },
+              ]}
+            />
+            <div className="grid grid-cols-3 gap-2">
+              {[0, 1, 2, 3, 4, 6].map((r) => (
                 <button
+                  key={r}
                   type="button"
                   disabled={!ready || busy}
-                  onClick={() => {
-                    setWk({ kind: extra === "none" ? "bowled" : "run out", playerOut: inn.striker ?? "", fielder: "", runs: 0 });
-                    setWicketOpen(true);
-                  }}
-                  className="display h-16 rounded-2xl bg-ball text-3xl text-white shadow-[0_6px_20px_-6px_rgb(225_29_72/0.7)] transition-all duration-150 hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+                  onClick={() => ball(r)}
+                  aria-label={`${r} run${r === 1 ? "" : "s"}${extra !== "none" ? ` (${extra})` : ""}`}
+                  className={cn(
+                    scoreBtn,
+                    r === 4 ? "bg-turf-green text-white hover:bg-turf-text" : r === 6 ? "bg-tournament-gold text-on-gold hover:bg-bright-gold" : "border border-outline bg-subtle text-ink hover:bg-primary-tint"
+                  )}
                 >
-                  W
+                  {r}
                 </button>
-              </div>
-              {extra !== "none" && <Text type="supporting" color="secondary">{EXTRA_HELP[extra]}</Text>}
-              {!ready && <Text type="supporting" color="secondary">Select the striker, non-striker and bowler to start scoring.</Text>}
-
-              {wicketOpen && (
-                <Card padding={4} variant="red" className="animate-fade-up">
-                  <div className="flex flex-col gap-3">
-                    <Heading level={3}>Wicket</Heading>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <Selector label="How out" value={wk.kind} onChange={(v) => v && setWk({ ...wk, kind: v as DismissalKind })} options={DISMISSAL_KINDS.map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) }))} />
-                      <Selector
-                        label="Batter out"
-                        value={wk.playerOut || undefined}
-                        onChange={(v) => v && setWk({ ...wk, playerOut: v })}
-                        options={[inn.striker, inn.nonStriker].filter((n): n is string => Boolean(n)).map((n) => ({ value: n, label: n }))}
-                      />
-                      {["caught", "run out", "stumped"].includes(wk.kind) && (
-                        <Selector label="Fielder" isOptional hasClear hasSearch value={wk.fielder || null} onChange={(v) => setWk({ ...wk, fielder: v ?? "" })} options={bowling.map((p) => ({ value: p.name, label: p.name }))} />
-                      )}
-                      {wk.kind === "run out" && <NumberInput label="Runs completed" value={wk.runs} onChange={(v) => setWk({ ...wk, runs: v })} min={0} max={6} isIntegerOnly hasNumberSteppers />}
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        label="Confirm wicket"
-                        variant="destructive"
-                        isLoading={busy}
-                        onClick={async () => {
-                          const ok = await act({ type: "ball", runs: wk.runs, extra, wicket: { kind: wk.kind, playerOut: wk.playerOut, fielder: wk.fielder || undefined } });
-                          if (ok) {
-                            setWicketOpen(false);
-                            setExtra("none");
-                          }
-                        }}
-                      />
-                      <Button label="Cancel" variant="ghost" onClick={() => setWicketOpen(false)} />
-                    </div>
-                  </div>
-                </Card>
-              )}
+              ))}
             </div>
-          </Card>
-        </>
-      )}
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              <Button variant="tint" size="lg" disabled={!ready || busy} onClick={() => ball(0, "wide")}>
+                Wide (+1)
+              </Button>
+              <Button variant="tint" size="lg" disabled={!ready || busy} onClick={() => ball(0, "noball")}>
+                No Ball (+1)
+              </Button>
+              <Button
+                variant="danger"
+                size="lg"
+                disabled={!ready || busy}
+                onClick={() => {
+                  setWk({ kind: extra === "none" ? "bowled" : "run out", playerOut: inn.striker ?? "", fielder: "", runs: "0" });
+                  setWicketOpen(true);
+                }}
+              >
+                Wicket
+              </Button>
+            </div>
+            <p className="text-body-sm text-muted">{ready ? EXTRA_HELP[extra] : "Select the striker, non-striker and bowler to start scoring."}</p>
+            <div className="flex items-center gap-2">
+              <span className="text-label-sm font-semibold uppercase text-muted">5 runs?</span>
+              <Button variant="ghost" size="sm" disabled={!ready || busy} onClick={() => ball(5)}>
+                Record 5
+              </Button>
+            </div>
 
-      {/* ---------- Controls ---------- */}
-      {m.innings.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button label="Undo" variant="secondary" isDisabled={busy} icon={<Icon icon={Undo2} />} onClick={() => act({ type: "undo" })} />
-          {inn && !inn.completed && (
-            <>
-              <Button label="Swap strike" variant="secondary" isDisabled={busy} icon={<Icon icon={ArrowLeftRight} />} onClick={() => act({ type: "swap_strike" })} />
-              <Button label="End innings" variant="secondary" isDisabled={busy} icon={<Icon icon={Square} />} onClick={() => setConfirm("end")} />
-            </>
-          )}
-          {!finished && <Button label="Finish match" variant="secondary" isDisabled={busy} icon={<Icon icon={Flag} />} onClick={() => setConfirm("finish")} />}
-          {busy && <Spinner size="md" />}
+            {wicketOpen && (
+              <div className="flex animate-surface-enter flex-col gap-3 rounded-xl border border-danger bg-danger-tint p-4">
+                <h3 className="text-title-lg font-semibold text-danger">Wicket</h3>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <Field label="How out">
+                    <Select value={wk.kind} onChange={(e) => setWk({ ...wk, kind: e.target.value as DismissalKind })} options={DISMISSAL_KINDS.map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) }))} />
+                  </Field>
+                  <Field label="Batter out">
+                    <Select value={wk.playerOut} onChange={(e) => setWk({ ...wk, playerOut: e.target.value })} options={[inn.striker, inn.nonStriker].filter((n): n is string => Boolean(n)).map((n) => ({ value: n, label: n }))} />
+                  </Field>
+                  {["caught", "run out", "stumped"].includes(wk.kind) && (
+                    <Field label="Fielder">
+                      <Select value={wk.fielder} placeholder="—" onChange={(e) => setWk({ ...wk, fielder: e.target.value })} options={bowling.map((p) => ({ value: p.name, label: p.name }))} />
+                    </Field>
+                  )}
+                  {wk.kind === "run out" && (
+                    <Field label="Runs completed">
+                      <Input type="number" min={0} max={6} value={wk.runs} onChange={(e) => setWk({ ...wk, runs: e.target.value })} className="nums" />
+                    </Field>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="danger"
+                    loading={busy}
+                    onClick={async () => {
+                      const ok = await act({ type: "ball", runs: Number(wk.runs) || 0, extra, wicket: { kind: wk.kind, playerOut: wk.playerOut, fielder: wk.fielder || undefined } });
+                      if (ok) {
+                        setWicketOpen(false);
+                        setExtra("none");
+                      }
+                    }}
+                  >
+                    Confirm wicket
+                  </Button>
+                  <Button variant="ghost" onClick={() => setWicketOpen(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card className="flex flex-col gap-4 p-6 lg:col-span-5">
+            <h2 className="border-b border-outline pb-1 font-headline text-headline-md text-royal-blue">Active Players</h2>
+            <PlayerPicker label="Striker" value={inn.striker} options={batterOpts("striker")} onChange={(v) => act({ type: "set_crease", striker: v })} disabled={busy} />
+            <PlayerPicker label="Non-Striker" value={inn.nonStriker} options={batterOpts("nonStriker")} onChange={(v) => act({ type: "set_crease", nonStriker: v })} disabled={busy} />
+            <PlayerPicker label="Current Bowler" value={inn.currentBowler} options={bowlerOpts} onChange={(v) => act({ type: "set_crease", bowler: v })} disabled={busy} />
+          </Card>
         </div>
       )}
 
-      {inn && (
-        <Card padding={0} className="glass overflow-hidden">
-          <Collapsible
-            defaultIsOpen={false}
-            trigger={
-              <span className="flex items-center gap-2 py-1">
-                <Wrench className="h-4 w-4 text-secondary" />
-                <Text weight="semibold">Score correction</Text>
-              </span>
-            }
+      {/* Controls */}
+      {m.innings.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" disabled={busy} icon={<Undo2 className="h-4 w-4" />} onClick={() => act({ type: "undo" })}>
+            Undo
+          </Button>
+          {inn && !inn.completed && (
+            <Button variant="secondary" disabled={busy} icon={<Square className="h-4 w-4" />} onClick={() => setConfirm("end")}>
+              End innings
+            </Button>
+          )}
+          {!finished && (
+            <Button variant="secondary" disabled={busy} icon={<Flag className="h-4 w-4" />} onClick={() => setConfirm("finish")}>
+              Finish match
+            </Button>
+          )}
+          {inn && (
+            <Button variant="ghost" icon={<Wrench className="h-4 w-4" />} onClick={() => setFixOpen((o) => !o)} aria-expanded={fixOpen}>
+              Score correction
+            </Button>
+          )}
+          {busy && <Spinner />}
+        </div>
+      )}
+
+      {fixOpen && inn && (
+        <Card className="animate-surface-enter p-6">
+          <form
+            className="grid grid-cols-1 items-end gap-3 md:grid-cols-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const team: Record<string, unknown> = {};
+              if (fix.runs !== "") team.runs = Number(fix.runs);
+              if (fix.wickets !== "") team.wickets = Number(fix.wickets);
+              if (fix.overs !== "") team.overs = fix.overs;
+              if (await act({ type: "manual", team })) setFix({ runs: "", wickets: "", overs: "" });
+            }}
           >
-            <form
-              className="grid gap-3 border-t border-border p-4 sm:grid-cols-4 sm:items-end"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const team: Record<string, unknown> = {};
-                if (fix.runs !== "") team.runs = Number(fix.runs);
-                if (fix.wickets !== "") team.wickets = Number(fix.wickets);
-                if (fix.overs !== "") team.overs = fix.overs;
-                if (await act({ type: "manual", team })) setFix({ runs: "", wickets: "", overs: "" });
-              }}
-            >
-              <TextInput label="Runs" placeholder={String(inn.runs)} inputMode="numeric" value={fix.runs} onChange={(v) => setFix({ ...fix, runs: v.replace(/\D/g, "") })} />
-              <TextInput label="Wickets" placeholder={String(inn.wickets)} inputMode="numeric" value={fix.wickets} onChange={(v) => setFix({ ...fix, wickets: v.replace(/\D/g, "") })} />
-              <TextInput label="Overs" placeholder={inn.overs} inputMode="decimal" value={fix.overs} onChange={(v) => setFix({ ...fix, overs: v })} />
-              <Button type="submit" label="Apply correction" variant="primary" isLoading={busy} />
-              <span className="sm:col-span-4">
-                <Text type="supporting" color="secondary">
-                  Overwrites the current innings totals. For player-level corrections use the AI assistant or the MCP update_live_score tool (action &quot;set&quot;).
-                </Text>
-              </span>
-            </form>
-          </Collapsible>
+            <Field label="Runs">
+              <Input inputMode="numeric" placeholder={String(inn.runs)} value={fix.runs} onChange={(e) => setFix({ ...fix, runs: e.target.value.replace(/\D/g, "") })} className="nums" />
+            </Field>
+            <Field label="Wickets">
+              <Input inputMode="numeric" placeholder={String(inn.wickets)} value={fix.wickets} onChange={(e) => setFix({ ...fix, wickets: e.target.value.replace(/\D/g, "") })} className="nums" />
+            </Field>
+            <Field label="Overs">
+              <Input inputMode="decimal" placeholder={inn.overs} value={fix.overs} onChange={(e) => setFix({ ...fix, overs: e.target.value })} className="nums" />
+            </Field>
+            <Button type="submit" loading={busy}>
+              Apply correction
+            </Button>
+            <p className="text-body-sm text-muted md:col-span-4">
+              Overwrites the current innings totals. For player-level corrections use the AI assistant or the MCP update_live_score tool (action &quot;set&quot;).
+            </p>
+          </form>
         </Card>
       )}
 
-      <LivePanel m={m} />
-      <Scorecard m={m} />
+      <MatchTabs key={`${m._id}-${m.innings.length}`} m={m} />
 
       <AlertDialog
         isOpen={confirm !== null}

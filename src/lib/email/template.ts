@@ -2,21 +2,25 @@ import { appUrl, site } from "../site";
 
 /**
  * Branded, table-based HTML email (works in Gmail, Outlook, Apple Mail).
- * Customise colours/copy here. The logo comes from EMAIL_LOGO_URL or /logo.jpeg on APP_URL.
+ * Customise colours/copy here. The logo comes from EMAIL_LOGO_URL or /logo.png on APP_URL,
+ * always shown on a white tile.
  */
 const BRAND = {
-  primary: "#0b3b9f", // IM MATCH navy (from the logo)
-  dark: "#061642",
-  accent: "#7c9cff",
-  muted: "#64748b",
-  tint: "#eef2ff",
+  primary: "#0B2C6B", // Stitch royal blue
+  dark: "#081E4A", // Stitch navy footer
+  accent: "#F5C518", // tournament gold
+  muted: "#5E5E63",
+  tint: "#EEF0FF",
 };
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function logoUrl() {
-  return process.env.EMAIL_LOGO_URL || `${appUrl()}${site.logo}`;
+  const custom = process.env.EMAIL_LOGO_URL?.trim();
+  // The original logo.jpeg has a black background baked in; always use the transparent PNG instead.
+  if (custom && !/logo\.jpe?g(\?|$)/i.test(custom)) return custom;
+  return `${appUrl()}${site.logo}`;
 }
 
 export function layout(opts: { preheader: string; heading: string; body: string }) {

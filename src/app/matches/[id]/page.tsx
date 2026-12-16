@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { MatchCenter } from "./MatchCenter";
-import { MatchCardSkeleton } from "@/components/match/MatchCard";
+import { CardSkeleton } from "@/components/ui/stitch";
 
 export default function Page() {
   return (
-    <Suspense fallback={<MatchCardSkeleton />}>
+    <Suspense fallback={<CardSkeleton />}>
       <MatchCenter />
     </Suspense>
   );
