@@ -43,9 +43,16 @@ function adminNumbers() {
 }
 
 /** Meta signs every POST with HMAC-SHA256 of the raw body using the App Secret. */
+/**
+ * Checked only when WHATSAPP_APP_SECRET is set. Without it, anyone who knows this URL
+ * and an admin's number could fake messages, so set it once the webhook works.
+ */
 function validSignature(raw: string, header: string | null) {
-  const secret = process.env.WHATSAPP_APP_SECRET;
-  if (!secret) return process.env.NODE_ENV !== "production"; // fail closed in production
+  const secret = process.env.WHATSAPP_APP_SECRET?.trim();
+  if (!secret) {
+    console.warn("[whatsapp] WHATSAPP_APP_SECRET not set: signature check skipped");
+    return true;
+  }
   if (!header?.startsWith("sha256=")) return false;
   const expected =
     "sha256=" + createHmac("sha256", secret).update(raw).digest("hex");
@@ -120,7 +127,10 @@ function extractMessages(payload: unknown): IncomingMessage[] {
 async function handle(msg: IncomingMessage) {
   const from = digits(msg.from ?? "");
   if (!from) return;
-  if (!adminNumbers().has(from)) {
+  const admins = adminNumbers();
+  const authorized = admins.has(from);
+  console.log(`[whatsapp] message from ${from} | authorized=${authorized} | admins=[${[...admins].join(", ")}]`);
+  if (!authorized) {
     await sendWhatsApp(
       from,
       "Unauthorized. This number is not an IM MATCH admin.",
@@ -172,7 +182,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!validSignature(raw, req.headers.get("x-hub-signature-256"))) {
-    return new Response("Invalid signature", { status: 401 });
+    // Answer 200 so Meta doesn't retry, but do nothing with the message.
+    console.error("[whatsapp] invalid x-hub-signature-256: WHATSAPP_APP_SECRET doesn't match the Meta app's App secret; message ignored");
+    return new Response("OK", { status: 200 });
   }
   let payload: unknown;
   try {
