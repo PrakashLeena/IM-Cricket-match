@@ -5,10 +5,11 @@ import { appUrl, site } from "../site";
  * Customise colours/copy here. The logo comes from EMAIL_LOGO_URL or /logo.jpeg on APP_URL.
  */
 const BRAND = {
-  primary: "#0f766e",
-  dark: "#0b1220",
-  accent: "#facc15",
+  primary: "#0b3b9f", // IM MATCH navy (from the logo)
+  dark: "#061642",
+  accent: "#7c9cff",
   muted: "#64748b",
+  tint: "#eef2ff",
 };
 
 const esc = (s: string) =>
@@ -29,7 +30,9 @@ export function layout(opts: { preheader: string; heading: string; body: string 
 <tr><td align="center">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(15,23,42,.08);">
     <tr><td style="background:${BRAND.dark};padding:28px 24px;text-align:center;">
-      <img src="${logoUrl()}" alt="${esc(site.name)}" width="72" height="72" style="display:block;margin:0 auto 12px;border-radius:50%;border:3px solid ${BRAND.accent};object-fit:cover;">
+      <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto 14px;"><tr><td style="background:#ffffff;border-radius:12px;padding:10px;">
+        <img src="${logoUrl()}" alt="${esc(site.name)}" width="88" height="88" style="display:block;width:88px;height:88px;object-fit:contain;border:0;">
+      </td></tr></table>
       <div style="color:#ffffff;font-size:20px;font-weight:700;letter-spacing:.3px;">${esc(site.name)}</div>
       <div style="height:4px;width:56px;background:${BRAND.accent};margin:12px auto 0;border-radius:4px;"></div>
     </td></tr>
@@ -55,7 +58,7 @@ export function otpEmail(params: { code: string; captainName?: string; purpose: 
     <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Hi ${esc(params.captainName || "Captain")},</p>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">${intro}</p>
     <div style="text-align:center;margin:0 0 20px;">
-      <div style="display:inline-block;background:#f0fdfa;border:2px dashed ${BRAND.primary};border-radius:12px;padding:16px 28px;font-size:34px;font-weight:800;letter-spacing:10px;color:${BRAND.primary};font-family:Consolas,Menlo,monospace;">${esc(params.code)}</div>
+      <div style="display:inline-block;background:${BRAND.tint};border:2px dashed ${BRAND.primary};border-radius:12px;padding:16px 28px;font-size:34px;font-weight:800;letter-spacing:10px;color:${BRAND.primary};font-family:Consolas,Menlo,monospace;">${esc(params.code)}</div>
     </div>
     <p style="margin:0 0 8px;font-size:14px;color:${BRAND.muted};line-height:1.6;">This code expires in <b>${params.minutes} minutes</b>. Never share it with anyone — our organisers will never ask for it.</p>
     <p style="margin:0 0 16px;font-size:14px;color:${BRAND.muted};line-height:1.6;">Didn't request this? You can safely ignore this email.</p>`;

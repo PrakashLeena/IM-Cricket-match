@@ -1,28 +1,16 @@
 "use client";
-import Link from "next/link";
-import { ArrowRight, CalendarDays, Radio, Trophy } from "lucide-react";
+import { ArrowRight, CalendarDays, Radio, Trophy, UserPlus, BarChart3 } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Text } from "@astryxdesign/core/Text";
 import { useMatches } from "@/lib/client";
 import { site } from "@/lib/site";
 import { MatchCard, MatchCardSkeleton, EmptyState } from "@/components/match/MatchCard";
+import { SectionTitle } from "@/components/ui/PageHeader";
+import { BrandLogo } from "@/components/layout/BrandLogo";
+import { DarkSurface } from "@/components/ui/DarkSurface";
 
-function Section({ title, icon: Icon, href, children }: { title: string; icon: React.ComponentType<{ className?: string }>; href?: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="display flex items-center gap-2 text-xl font-bold uppercase tracking-wide">
-          <Icon className="h-5 w-5 text-pitch-600 dark:text-flood" />
-          {title}
-        </h2>
-        {href && (
-          <Link href={href} className="flex items-center gap-1 text-sm font-semibold text-pitch-600 dark:text-flood">
-            See all <ArrowRight className="h-4 w-4" />
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-}
+const seeAll = (href: string) => <Button label="See all" variant="ghost" size="sm" href={href} endContent={<Icon icon={ArrowRight} size="sm" />} />;
 
 export function LiveHome() {
   const { data, isLoading } = useMatches();
@@ -35,53 +23,67 @@ export function LiveHome() {
     .slice(0, 4);
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-900 via-ink-850 to-pitch-900 px-5 py-6 text-white sm:px-8 sm:py-8">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-flood/15 blur-3xl" />
-        <div className="relative flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={site.logo} alt="" className="h-16 w-16 rounded-full object-cover ring-4 ring-flood/60 sm:h-20 sm:w-20" />
-          <div>
-            <h1 className="display text-2xl font-bold uppercase leading-tight sm:text-4xl">{site.name}</h1>
-            <p className="mt-1 text-sm text-white/70">{site.tagline}</p>
+    <div className="flex flex-col gap-10">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700 px-5 py-7 text-white shadow-xl ring-1 ring-white/10 sm:px-9 sm:py-10 animate-fade-up">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-navy-400/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-sky-300/10 blur-3xl" />
+        <DarkSurface>
+        <div className="relative flex flex-col gap-6 bg-transparent sm:flex-row sm:items-center">
+          <BrandLogo size={104} priority className="p-2 shadow-2xl sm:p-2.5" />
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-navy-400">
+              {live.length > 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-ball" />}
+              {live.length > 0 ? `${live.length} match${live.length > 1 ? "es" : ""} live now` : "Tournament hub"}
+            </span>
+            <h1 className="display text-3xl leading-tight text-white sm:text-5xl">{site.name}</h1>
+            <p className="max-w-xl text-sm text-white/70 sm:text-base">{site.tagline}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button label="Fixtures" variant="primary" href="/fixtures" icon={<Icon icon={CalendarDays} />} />
+              <Button label="Leaderboard" variant="secondary" href="/stats" icon={<Icon icon={BarChart3} />} />
+              <Button label="Register a team" variant="ghost" href="/register" icon={<Icon icon={UserPlus} />} />
+            </div>
           </div>
         </div>
-      </div>
+        </DarkSurface>
+      </section>
 
-      <Section title={live.length ? "Live now" : "Live scores"} icon={Radio}>
+      <section className="flex flex-col gap-4">
+        <SectionTitle icon={Radio} title={live.length ? "Live now" : "Live scores"} />
         {isLoading ? (
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <MatchCardSkeleton />
             <MatchCardSkeleton />
           </div>
         ) : live.length ? (
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="stagger grid gap-4 md:grid-cols-2">
             {live.map((m) => (
               <MatchCard key={m._id} m={m} />
             ))}
           </div>
         ) : (
-          <EmptyState icon={Radio} title="No match is live right now" text="Scores update automatically as soon as a match starts." />
+          <EmptyState icon={Radio} title="No match is live right now" text="Scores update automatically the moment a match starts." />
         )}
-      </Section>
+      </section>
 
       {(isLoading || upcoming.length > 0) && (
-        <Section title="Upcoming" icon={CalendarDays} href="/fixtures?tab=upcoming">
-          <div className="grid gap-3 md:grid-cols-2">
-            {isLoading ? <MatchCardSkeleton /> : upcoming.map((m) => <MatchCard key={m._id} m={m} />)}
-          </div>
-        </Section>
+        <section className="flex flex-col gap-4">
+          <SectionTitle icon={CalendarDays} title="Upcoming" action={seeAll("/fixtures?tab=upcoming")} />
+          <div className="stagger grid gap-4 md:grid-cols-2">{isLoading ? <MatchCardSkeleton /> : upcoming.map((m) => <MatchCard key={m._id} m={m} />)}</div>
+        </section>
       )}
 
       {results.length > 0 && (
-        <Section title="Recent results" icon={Trophy} href="/fixtures?tab=results">
-          <div className="grid gap-3 md:grid-cols-2">
+        <section className="flex flex-col gap-4">
+          <SectionTitle icon={Trophy} title="Recent results" action={seeAll("/fixtures?tab=results")} />
+          <div className="stagger grid gap-4 md:grid-cols-2">
             {results.map((m) => (
               <MatchCard key={m._id} m={m} />
             ))}
           </div>
-        </Section>
+        </section>
       )}
+      <Text type="supporting" color="secondary" justify="center">Scores refresh automatically every few seconds while a match is live.</Text>
     </div>
   );
 }

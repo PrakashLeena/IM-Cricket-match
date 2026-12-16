@@ -1,27 +1,45 @@
 import Link from "next/link";
+import { Text } from "@astryxdesign/core/Text";
+import { Divider } from "@astryxdesign/core/Divider";
 import { site } from "@/lib/site";
-import { LogoSlot, Year } from "./LogoSlot";
+import { BrandLogo, OfficialLogos } from "./BrandLogo";
+import { Year } from "./Year";
+
+const LINKS = [
+  { href: "/fixtures", label: "Fixtures" },
+  { href: "/stats", label: "Leaderboard" },
+  { href: "/teams", label: "Teams" },
+  { href: "/register", label: "Register" },
+  { href: "/manage", label: "Manage Team" },
+];
 
 export function Footer() {
   return (
-    <footer className="pb-safe mt-12 border-t border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5">
-        <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10">
-          {site.footerLogos.map((l) => (
-            <LogoSlot key={l.label} {...l} />
-          ))}
-        </div>
-        <div className="mt-8 flex flex-col items-center gap-4 text-sm text-muted sm:flex-row sm:justify-between">
-          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            <Link href="/fixtures" className="hover:text-fg">Fixtures</Link>
-            <Link href="/stats" className="hover:text-fg">Leaderboard</Link>
-            <Link href="/teams" className="hover:text-fg">Teams</Link>
-            <Link href="/register" className="hover:text-fg">Register</Link>
-            <Link href="/manage" className="hover:text-fg">Manage Team</Link>
-          </nav>
-          <p className="text-center">
+    <footer className="pb-safe mt-16">
+      <div className="glass border-x-0 border-b-0">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-10 sm:px-5">
+          <Text type="label" color="secondary">In association with</Text>
+          <OfficialLogos />
+          <Divider />
+          <div className="flex w-full flex-col items-center gap-5 md:flex-row md:justify-between">
+            <Link href="/" className="flex items-center gap-3">
+              <BrandLogo size={48} />
+              <span className="flex flex-col">
+                <Text weight="bold">{site.name}</Text>
+                <Text type="supporting" color="secondary">{site.tagline}</Text>
+              </span>
+            </Link>
+            <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2" aria-label="Footer">
+              {LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="text-sm font-medium text-secondary transition-colors hover:text-accent">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <Text type="supporting" color="secondary" justify="center">
             © <Year /> {site.name} · {site.credits}
-          </p>
+          </Text>
         </div>
       </div>
     </footer>

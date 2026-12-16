@@ -4,7 +4,7 @@ A single Next.js 16 (App Router) project holding the public site, the API routes
 
 | Layer | Tech |
 |---|---|
-| UI | Next.js App Router, React 19, Tailwind CSS v4, Lucide icons, SWR polling |
+| UI | Next.js App Router, React 19, **[Astryx](https://github.com/meta/astryx) design system** + Tailwind CSS v4 (token bridge), Lucide icons, SWR polling |
 | Data | MongoDB Atlas + Mongoose (cached connection pool for serverless) |
 | Auth | Firebase Auth (Google + email/password) for admins and captains; email OTP for captains |
 | Email | Nodemailer (Gmail / Zoho / any SMTP) with branded HTML templates |
@@ -23,10 +23,30 @@ npm run dev                    # http://localhost:3000
 
 For local testing without SMTP, set `EMAIL_DEV_LOG=true`: OTP codes are printed in the terminal instead of being emailed.
 
-### Logos
-- `public/logo.jpeg`: the tournament logo (header, favicon, emails). Replace it to rebrand.
-- `public/logos/itmat.png`, `university.png`, `department.png`: the footer slots. Until a file exists, the footer shows a dashed placeholder.
+### Logos & branding
+- `public/logo.png`: the IM MATCH logo with a transparent background, generated from the original `logo.jpeg`. Every logo sits on a white, rounded tile (the `logo-tile` utility in `globals.css`), never on black and never in a coloured ring.
+- `public/logos/imssa-logo.png`, `mit-it-logo.png`, `uok-crest.png`: the official IMSSA, MIT/IT and University of Kelaniya logos. They appear in the footer ("In association with") and, on wider screens, in the header. Change the list in `site.officialLogos` (`src/lib/site.ts`).
+- `src/app/icon.png` / `apple-icon.png`: the favicon and home-screen icon (the logo on white).
 - Tournament name, squad limits and default overs: `src/lib/site.ts`.
+
+### Design system (Astryx)
+The UI is built with [Astryx](https://github.com/meta/astryx) components: Button, Card, ClickableCard, TabList, SegmentedControl, Table, Selector, TextInput, NumberInput, DateTimeInput, Stepper, Drawer, AlertDialog, Banner, Avatar, Badge, StatusDot, Skeleton and others. Tailwind utilities are mapped onto Astryx tokens.
+
+- **Theme:** `src/themes/pitch/pitchTheme.ts` extends Astryx's neutral theme with the IM MATCH navy accent. After editing it, run:
+  ```bash
+  npx astryx theme build src/themes/pitch/pitchTheme.ts
+  ```
+  `src/astryx-themes.ts` is generated, so don't edit it by hand.
+- **CSS layer order:** `src/app/globals.css` must stay the first stylesheet that `layout.tsx` imports.
+- **Dark/light mode:** dark is the default. The header toggle saves the choice in `localStorage`. The scoreboard and home hero stay navy in both modes through a nested dark `<Theme>` (`DarkSurface`).
+- **Component docs:** run `npx astryx component <Name>`. `AGENTS.md` and `GEMINI.md` hold the Astryx guide for AI coding agents.
+
+### Preloader
+`public/preloader.mp4` is your logo animation, re-encoded to 123 KB with the audio removed. It plays full-screen on white when someone first opens the site:
+- It plays once per browser session. Later page loads and route changes skip it before the first paint.
+- The page loads and hydrates underneath it, so it never blocks the app.
+- It closes when the video ends, when the visitor taps or presses Esc, or after 7 seconds at most. Visitors with reduced motion get a short static frame instead.
+- Set `NEXT_PUBLIC_ENABLE_PRELOADER=false` to turn it off. To change it, replace `public/preloader.mp4` and `public/preloader-poster.jpg`.
 
 ---
 
@@ -49,7 +69,9 @@ src/
 │     ├─ manage/send-otp, manage/verify, manage/teams   captain self-service
 │     ├─ admin/*                                        admin CRUD, scoring, Gemini assistant
 │     └─ mcp                                            ← remote MCP server
-├─ components/   layout (Header, BottomNav, Footer, Preloader), match (cards, scorecard), forms, admin
+├─ components/   layout (Header, BottomNav, Footer, BrandLogo), match (cards, scorecard), forms, admin, ui, Preloader
+├─ themes/pitch/ Astryx brand theme (source + built CSS)
+├─ astryx-themes.ts  generated theme registry
 ├─ lib/
 │  ├─ db.ts                 cached Mongoose connection
 │  ├─ scoring.ts            ball-by-ball engine (SR, economy, overs, CRR/RRR, boundaries, maidens, results)
@@ -174,5 +196,3 @@ The admin **AI assistant** drawer (needs `GEMINI_API_KEY`) uses the same tool de
 - **Undo:** the last 20 scoring actions can be undone.
 - **Concurrency:** saves are optimistic, so two scorers can't overwrite each other.
 
-## 7. Plugging in a preloader
-`src/components/Preloader.tsx` wraps the app in `layout.tsx`. Replace `<DefaultAnimation />` with your own and set `NEXT_PUBLIC_ENABLE_PRELOADER=true`.

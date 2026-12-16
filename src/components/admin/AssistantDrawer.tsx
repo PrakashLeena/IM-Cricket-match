@@ -1,8 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
-import { Loader2, Send, Sparkles, Wrench, X } from "lucide-react";
-import { cn } from "@/lib/client";
+import { Send, Sparkles, Wrench } from "lucide-react";
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { cn } from "@/lib/cn";
 import { useAdmin } from "./AdminGate";
 
 interface Msg {
@@ -44,60 +51,59 @@ export function AssistantDrawer({ open, onClose }: { open: boolean; onClose: () 
   }
 
   return (
-    <>
-      <div className={cn("fixed inset-0 z-50 bg-black/40 transition", open ? "opacity-100" : "pointer-events-none opacity-0")} onClick={onClose} />
-      <aside
-        className={cn(
-          "fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-surface shadow-2xl transition-transform duration-300",
-          open ? "translate-x-0" : "translate-x-full"
-        )}
-      >
-        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-          <Sparkles className="h-5 w-5 text-violet-500" />
-          <h2 className="font-bold">Gemini assistant</h2>
-          <button className="ml-auto grid h-9 w-9 place-items-center rounded-lg hover:bg-surface-2" onClick={onClose} aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
+    <Drawer isOpen={open} onOpenChange={(o) => !o && onClose()} label="Gemini assistant" width={440} padding={0} experimental={{ isFullWidthOnMobile: true }}>
+      <div className="flex h-full flex-col">
+        <div className="px-4 pt-3">
+        <DrawerHeader
+          title={<span className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-purple-vivid" /> Gemini assistant</span>}
+          subtitle="Uses the same tools as the MCP server"
+          onOpenChange={(o) => !o && onClose()}
+          hasDivider
+        />
         </div>
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
           {!msgs.length && (
-            <div className="space-y-3 text-sm text-muted">
-              <p>Ask in plain language — the assistant uses the same tools as the MCP server. Destructive actions ask for confirmation.</p>
+            <div className="flex flex-col gap-3">
+              <Text color="secondary">Ask in plain language. Destructive actions ask for confirmation first.</Text>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold hover:text-fg">
-                    {s}
-                  </button>
+                  <Button key={s} label={s} size="sm" variant="secondary" onClick={() => send(s)} />
                 ))}
               </div>
             </div>
           )}
           {msgs.map((m, i) => (
-            <div key={i} className={cn("max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm", m.role === "user" ? "ml-auto bg-pitch-600 text-white" : "bg-surface-2")}>
+            <div
+              key={i}
+              className={cn(
+                "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm animate-fade-up",
+                m.role === "user" ? "ml-auto rounded-br-md bg-accent-bg text-on-accent" : "rounded-bl-md bg-muted text-primary"
+              )}
+            >
               <p className="whitespace-pre-wrap">{m.text}</p>
               {m.actions?.map((a, k) => (
-                <div key={k} className={cn("mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold", a.ok ? "text-pitch-600 dark:text-pitch-400" : "text-red-500")}>
+                <span key={k} className={cn("mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold", a.ok ? "text-success" : "text-error")}>
                   <Wrench className="h-3 w-3" /> {a.tool} {a.ok ? "✓" : `✗ ${a.error}`}
-                </div>
+                </span>
               ))}
             </div>
           ))}
-          {busy && <Loader2 className="h-5 w-5 animate-spin text-muted" />}
+          {busy && <Spinner size="md" label="Thinking…" />}
           <div ref={end} />
         </div>
         <form
-          className="flex gap-2 border-t border-line p-3"
+          className="flex items-end gap-2 border-t border-border p-3"
           onSubmit={(e) => {
             e.preventDefault();
             send(input);
           }}
         >
-          <input className="input" placeholder="e.g. Kasun hit a six" value={input} onChange={(e) => setInput(e.target.value)} />
-          <button className="btn-primary px-3" disabled={busy || !input.trim()} aria-label="Send">
-            <Send className="h-4 w-4" />
-          </button>
+          <span className="flex-1">
+            <TextInput label="Message" isLabelHidden placeholder="e.g. Kasun hit a six" value={input} onChange={setInput} enterKeyHint="send" />
+          </span>
+          <IconButton type="submit" label="Send" variant="primary" icon={<Icon icon={Send} />} isDisabled={busy || !input.trim()} />
         </form>
-      </aside>
-    </>
+      </div>
+    </Drawer>
   );
 }

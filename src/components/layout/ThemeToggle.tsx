@@ -1,17 +1,18 @@
 "use client";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Moon, Sun } from "lucide-react";
+import { useColorMode } from "@/app/providers";
 
 export function ThemeToggle() {
-  const toggle = () => {
-    const dark = document.documentElement.classList.toggle("dark");
-    try {
-      localStorage.setItem("theme", dark ? "dark" : "light");
-    } catch {}
-  };
+  const { mode, toggle } = useColorMode();
   return (
-    <button onClick={toggle} aria-label="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:text-fg">
-      <Sun className="hidden h-4 w-4 dark:block" />
-      <Moon className="h-4 w-4 dark:hidden" />
-    </button>
+    <IconButton
+      label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      tooltip={mode === "dark" ? "Light mode" : "Dark mode"}
+      variant="ghost"
+      icon={<Icon icon={mode === "dark" ? Sun : Moon} />}
+      onClick={toggle}
+    />
   );
 }

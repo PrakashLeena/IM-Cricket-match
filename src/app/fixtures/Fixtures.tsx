@@ -1,8 +1,11 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays } from "lucide-react";
-import { cn, useMatches } from "@/lib/client";
+import { TabList, Tab } from "@astryxdesign/core/TabList";
+import { Text } from "@astryxdesign/core/Text";
+import { useMatches } from "@/lib/client";
 import { MatchCard, MatchCardSkeleton, EmptyState } from "@/components/match/MatchCard";
+import { PageHeader } from "@/components/ui/PageHeader";
 import type { MatchJSON } from "@/lib/types";
 
 const TABS = [
@@ -19,45 +22,39 @@ const filters: Record<string, (m: MatchJSON) => boolean> = {
   results: (m) => m.status === "completed" || m.status === "abandoned",
 };
 
-function dayKey(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-}
+const dayKey = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
 export function Fixtures() {
   const params = useSearchParams();
   const router = useRouter();
-  const tab = (params.get("tab") as (typeof TABS)[number]["id"]) || "all";
+  const raw = params.get("tab");
+  const tab = TABS.some((t) => t.id === raw) ? (raw as string) : "all";
   const { data, isLoading } = useMatches();
-  let list = (data?.matches ?? []).filter(filters[tab] ?? filters.all);
+  const all = data?.matches ?? [];
+  let list = all.filter(filters[tab]);
   if (tab === "results") list = [...list].reverse();
+  const liveCount = all.filter(filters.live).length;
 
   const groups = new Map<string, MatchJSON[]>();
-  for (const m of list) {
-    const k = dayKey(m.startTime);
-    groups.set(k, [...(groups.get(k) ?? []), m]);
-  }
+  for (const m of list) groups.set(dayKey(m.startTime), [...(groups.get(dayKey(m.startTime)) ?? []), m]);
 
   return (
-    <div className="space-y-5">
-      <h1 className="display text-3xl font-bold uppercase">Fixtures &amp; Clashes</h1>
-      <div className="sticky top-14 z-30 -mx-3 bg-bg/90 px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+    <div className="flex flex-col gap-6">
+      <PageHeader eyebrow="Match centre" title="Fixtures & Clashes" description="Every clash of the tournament, grouped by match day." />
+      <div className="glass sticky top-16 z-30 -mx-3 border-x-0 px-3 sm:-mx-5 sm:px-5">
+        <TabList value={tab} onChange={(v) => router.replace(`/fixtures${v === "all" ? "" : `?tab=${v}`}`, { scroll: false })} layout="fill">
           {TABS.map((t) => (
-            <button
+            <Tab
               key={t.id}
-              onClick={() => router.replace(`/fixtures${t.id === "all" ? "" : `?tab=${t.id}`}`, { scroll: false })}
-              className={cn(
-                "shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition",
-                tab === t.id ? "bg-pitch-600 text-white" : "border border-line bg-surface text-muted hover:text-fg"
-              )}
-            >
-              {t.label}
-            </button>
+              value={t.id}
+              label={t.label}
+              endContent={t.id === "live" && liveCount > 0 ? <span className="ml-1 h-2 w-2 animate-pulse rounded-full bg-ball" /> : undefined}
+            />
           ))}
-        </div>
+        </TabList>
       </div>
       {isLoading ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <MatchCardSkeleton />
           <MatchCardSkeleton />
         </div>
@@ -65,9 +62,9 @@ export function Fixtures() {
         <EmptyState icon={CalendarDays} title="No matches here yet" text="Fixtures appear as soon as the organisers schedule them." />
       ) : (
         [...groups.entries()].map(([day, ms]) => (
-          <section key={day} className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted">{day}</h2>
-            <div className="grid gap-3 md:grid-cols-2">
+          <section key={day} className="flex flex-col gap-3">
+            <Text type="label" color="secondary">{day}</Text>
+            <div className="stagger grid gap-4 md:grid-cols-2">
               {ms.map((m) => (
                 <MatchCard key={m._id} m={m} />
               ))}

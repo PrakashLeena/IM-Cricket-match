@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Shield } from "lucide-react";
-import { cn } from "@/lib/client";
+import { TabList, Tab } from "@astryxdesign/core/TabList";
 import { MatchesAdmin } from "./MatchesAdmin";
 import { TeamsAdmin } from "./TeamsAdmin";
 
@@ -10,22 +10,12 @@ export function AdminHome() {
   const router = useRouter();
   const tab = params.get("tab") === "teams" ? "teams" : "matches";
   return (
-    <div className="space-y-4">
-      <div className="flex gap-2">
-        {[
-          { id: "matches", label: "Matches & Scoring", icon: CalendarDays },
-          { id: "teams", label: "Teams", icon: Shield },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => router.replace(`/admin?tab=${t.id}`, { scroll: false })}
-            className={cn("flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold", tab === t.id ? "bg-pitch-600 text-white" : "border border-line bg-surface text-muted")}
-          >
-            <t.icon className="h-4 w-4" /> {t.label}
-          </button>
-        ))}
-      </div>
-      {tab === "matches" ? <MatchesAdmin /> : <TeamsAdmin />}
+    <div className="flex flex-col gap-5">
+      <TabList value={tab} onChange={(v) => router.replace(`/admin?tab=${v}`, { scroll: false })} hasDivider>
+        <Tab value="matches" label="Matches & scoring" icon={<CalendarDays className="h-4 w-4" />} />
+        <Tab value="teams" label="Teams" icon={<Shield className="h-4 w-4" />} />
+      </TabList>
+      <div key={tab} className="animate-fade-up">{tab === "matches" ? <MatchesAdmin /> : <TeamsAdmin />}</div>
     </div>
   );
 }

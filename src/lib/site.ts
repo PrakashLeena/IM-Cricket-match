@@ -6,15 +6,15 @@ export const site = {
   name: process.env.NEXT_PUBLIC_TOURNAMENT_NAME || "IM Cricket Championship",
   shortName: process.env.NEXT_PUBLIC_TOURNAMENT_SHORT_NAME || "IM Cricket",
   tagline: "Live scores, fixtures and stats — ball by ball.",
-  /** Main tournament logo, also used in emails (absolute URL is built from APP_URL). */
-  logo: "/logo.jpeg",
-  /** Footer logo slots — drop the files into /public/logos with these names. */
-  footerLogos: [
-    { label: "ITMAT", src: "/logos/itmat.png" },
-    { label: "University", src: "/logos/university.png" },
-    { label: "Department", src: "/logos/department.png" },
+  /** IM MATCH logo on a transparent background (always shown on a white tile). */
+  logo: "/logo.png",
+  /** Official partner logos (files in /public/logos), shown on white tiles in the footer and header. */
+  officialLogos: [
+    { label: "IMSSA", title: "Industrial Management Science Students' Association", src: "/logos/imssa-logo.png", width: 160, height: 161 },
+    { label: "MIT / IT", title: "BSc in Management & Information Technology · BSc in Information Technology", src: "/logos/mit-it-logo.png", width: 308, height: 136 },
+    { label: "University of Kelaniya", title: "University of Kelaniya", src: "/logos/uok-crest.png", width: 160, height: 161 },
   ],
-  credits: "Organised by ITMAT",
+  credits: "Organised by IMSSA · Department of Industrial Management, University of Kelaniya",
   squad: { min: 6, max: 20 },
   defaultOvers: 10,
 } as const;

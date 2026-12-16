@@ -1,112 +1,105 @@
-@import "tailwindcss";
+/*
+ * Cascade order (must be the first stylesheet the page loads):
+ * reset → Tailwind theme/preflight → Astryx components → Astryx theme → app components → Tailwind utilities
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
-/* Class-based dark mode: <html class="dark"> */
-@custom-variant dark (&:where(.dark, .dark *));
+@import "@astryxdesign/theme-neutral/fonts.css";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/core/tailwind-theme.css";
+@import "tailwindcss/utilities.css" layer(utilities);
 
+/* Astryx switches colour mode with data-theme on <html>; Tailwind's dark: follows it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Brand extras that Astryx tokens don't cover (scoreboard + ball colours). */
 @theme {
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
-
-  /* Brand: pitch green + floodlight lime + ball red */
-  --color-pitch-50: #ecfdf5;
-  --color-pitch-100: #d1fae5;
-  --color-pitch-400: #34d399;
-  --color-pitch-500: #10b981;
-  --color-pitch-600: #059669;
-  --color-pitch-700: #047857;
-  --color-pitch-900: #064e3b;
-  --color-flood: #c6f432;
-  --color-ball: #ef4444;
-
-  --color-ink-950: #060b16;
-  --color-ink-900: #0b1324;
-  --color-ink-850: #0f1a2f;
-  --color-ink-800: #15223b;
-  --color-ink-700: #1f2f4d;
+  --color-navy-950: #020b24;
+  --color-navy-900: #061642;
+  --color-navy-800: #0b2463;
+  --color-navy-700: #0b3b9f;
+  --color-navy-400: #7c9cff;
+  --color-ball: #e11d48;
+  --color-gold: #fbbf24;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-score-pop: score-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-:root {
-  --bg: #f3f5f9;
-  --surface: #ffffff;
-  --surface-2: #f6f8fb;
-  --border: #e3e8ef;
-  --text: #0b1324;
-  --muted: #5b6b82;
-  color-scheme: light;
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
-
-.dark {
-  --bg: #060b16;
-  --surface: #0d1628;
-  --surface-2: #111d33;
-  --border: #1c2a44;
-  --text: #e8eef8;
-  --muted: #8796b0;
-  color-scheme: dark;
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-line: var(--border);
-  --color-fg: var(--text);
-  --color-muted: var(--muted);
-}
-
-html {
-  -webkit-tap-highlight-color: transparent;
+@keyframes score-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12); text-shadow: 0 0 24px rgb(124 156 255 / 0.7); }
+  100% { transform: scale(1); }
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1, "cv11" 1;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "tnum" 1;
 }
 
-@utility card {
-  @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,.04)];
+/* Page backdrop: soft navy aurora behind the glass surfaces. */
+.app-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 60%),
+    radial-gradient(40rem 24rem at -20% 10%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 60%),
+    var(--color-background-body);
+  background-attachment: fixed;
 }
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+
+/* Glassmorphism surface built on Astryx tokens. */
+@utility glass {
+  background: color-mix(in oklab, var(--color-background-surface) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
 }
-@utility btn-primary {
-  @apply btn bg-pitch-600 text-white hover:bg-pitch-700;
-}
-@utility btn-ghost {
-  @apply btn border border-line bg-surface hover:bg-surface-2;
-}
-@utility btn-danger {
-  @apply btn bg-red-600 text-white hover:bg-red-700;
-}
-@utility input {
-  @apply w-full rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted focus:border-pitch-500 focus:ring-2 focus:ring-pitch-500/20;
-}
-@utility label {
-  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted;
-}
-@utility chip {
-  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide;
-}
+
+/* Scoreboard numerals. */
 @utility display {
-  font-family: var(--font-display);
-  letter-spacing: 0.01em;
+  font-family: var(--font-family-heading);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Live pulse */
-@keyframes live-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(0.75); }
-}
-.live-dot {
-  animation: live-pulse 1.4s ease-in-out infinite;
+/* White logo tile: every official logo sits on clean white, never on black. */
+@utility logo-tile {
+  background: #ffffff;
+  border-radius: 0.75rem; /* rounded-xl */
+  box-shadow: 0 1px 2px rgb(2 11 36 / 0.08), 0 0 0 1px rgb(2 11 36 / 0.06);
 }
 
-/* Hide scrollbar on horizontal tab strips */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { scrollbar-width: none; }
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 
-/* Safe area for the bottom nav on phones */
-.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem); }
-@media (min-width: 768px) { .pb-safe { padding-bottom: 0; } }
+/* Room for the phone tab bar. */
+@utility pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+  @media (min-width: 768px) { padding-bottom: 0; }
+}
+
+@utility stagger {
+  & > * { animation: var(--animate-fade-up); }
+  & > *:nth-child(2) { animation-delay: 60ms; }
+  & > *:nth-child(3) { animation-delay: 120ms; }
+  & > *:nth-child(4) { animation-delay: 180ms; }
+  & > *:nth-child(5) { animation-delay: 240ms; }
+  & > *:nth-child(n + 6) { animation-delay: 300ms; }
+}
+
+/* Preloader: hidden instantly (before paint) once it has played this session. */
+html[data-preloaded] #im-preloader { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .animate-fade-up, .animate-score-pop { animation: none !important; }
+}

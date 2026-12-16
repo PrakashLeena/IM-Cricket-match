@@ -1,13 +1,16 @@
-import Link from "next/link";
+import { Card } from "@astryxdesign/core/Card";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Button } from "@astryxdesign/core/Button";
 
 export default function NotFound() {
   return (
-    <div className="card mx-auto mt-10 max-w-md p-8 text-center">
-      <p className="display text-6xl font-bold text-pitch-600 dark:text-flood">0 (0)</p>
-      <h1 className="mt-2 text-lg font-bold">Out for a duck — page not found</h1>
-      <Link href="/" className="btn-primary mt-5">
-        Back to live scores
-      </Link>
-    </div>
+    <Card padding={6} className="glass mx-auto mt-10 max-w-md">
+      <EmptyState
+        icon={<span className="display text-5xl text-accent">0 (0)</span>}
+        title="Out for a duck — page not found"
+        description="That page isn't on the scorecard."
+        actions={<Button label="Back to live scores" variant="primary" href="/" />}
+      />
+    </Card>
   );
 }

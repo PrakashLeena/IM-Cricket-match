@@ -1,7 +1,17 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
-import { Loader2, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Card } from "@astryxdesign/core/Card";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { api } from "@/lib/client";
 import { firebaseAuth, firebaseConfigured, googleProvider } from "@/lib/firebase/client";
 import { Alert } from "@/components/forms/SquadEditor";
@@ -14,6 +24,8 @@ interface AdminCtx {
 }
 
 const Ctx = createContext<AdminCtx | null>(null);
+/** Exposed for previews/tests that need an admin context without Firebase. */
+export const AdminContextProvider = Ctx.Provider;
 export const useAdmin = () => {
   const c = useContext(Ctx);
   if (!c) throw new Error("useAdmin outside AdminGate");
@@ -57,20 +69,22 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     return <Alert>Firebase is not configured. Set the NEXT_PUBLIC_FIREBASE_* variables to enable the admin panel.</Alert>;
 
   if (user === undefined || (user && !state))
-    return <Loader2 className="mx-auto mt-16 h-7 w-7 animate-spin text-muted" />;
+    return (
+      <span className="grid place-items-center py-24">
+        <Spinner size="xl" label="Checking access…" />
+      </span>
+    );
 
   if (user && state && !state.ok)
     return (
-      <div className="card mx-auto mt-8 max-w-md space-y-4 p-6 text-center">
-        <ShieldAlert className="mx-auto h-10 w-10 text-red-500" />
-        <h1 className="text-lg font-bold">Access denied</h1>
-        <p className="text-sm text-muted">
-          {user.email} — {state.error}
-        </p>
-        <button className="btn-ghost" onClick={logout}>
-          <LogOut className="h-4 w-4" /> Use another account
-        </button>
-      </div>
+      <Card padding={6} className="glass mx-auto mt-8 max-w-md animate-fade-up">
+        <EmptyState
+          icon={<ShieldAlert className="h-10 w-10 text-error" />}
+          title="Access denied"
+          description={`${user.email} — ${state.error}`}
+          actions={<Button label="Use another account" variant="secondary" icon={<Icon icon={LogOut} />} onClick={logout} />}
+        />
+      </Card>
     );
 
   if (!user) {
@@ -86,34 +100,34 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       }
     };
     return (
-      <div className="mx-auto mt-6 max-w-sm space-y-4">
-        <div className="text-center">
-          <ShieldCheck className="mx-auto h-10 w-10 text-pitch-600 dark:text-flood" />
-          <h1 className="display mt-2 text-3xl font-bold uppercase">Admin</h1>
-          <p className="text-sm text-muted">Authorised organisers only</p>
+      <div className="mx-auto mt-4 flex max-w-sm flex-col gap-5 animate-fade-up">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <BrandLogo size={72} />
+          <Heading level={1}>Admin sign in</Heading>
+          <Text color="secondary">Authorised organisers only</Text>
         </div>
         {error && <Alert>{error}</Alert>}
-        <div className="card space-y-3 p-5">
-          <button className="btn-ghost w-full" disabled={busy} onClick={() => run(() => signInWithPopup(firebaseAuth(), googleProvider()))}>
-            Continue with Google
-          </button>
-          <div className="flex items-center gap-3 text-xs text-muted">
-            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+        <Card padding={5} className="glass">
+          <div className="flex flex-col gap-4">
+            <Button label="Continue with Google" variant="secondary" width="100%" isLoading={busy} onClick={() => run(() => signInWithPopup(firebaseAuth(), googleProvider()))} />
+            <div className="flex items-center gap-3">
+              <span className="flex-1"><Divider /></span>
+              <Text type="supporting" color="secondary">or</Text>
+              <span className="flex-1"><Divider /></span>
+            </div>
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run(() => signInWithEmailAndPassword(firebaseAuth(), form.email, form.password));
+              }}
+            >
+              <TextInput label="Email" type="email" isRequired value={form.email} onChange={(v) => setForm({ ...form, email: v })} autoComplete="email" />
+              <TextInput label="Password" type="password" isRequired value={form.password} onChange={(v) => setForm({ ...form, password: v })} autoComplete="current-password" />
+              <Button type="submit" label="Sign in" variant="primary" width="100%" isLoading={busy} icon={<Icon icon={ShieldCheck} />} />
+            </form>
           </div>
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(() => signInWithEmailAndPassword(firebaseAuth(), form.email, form.password));
-            }}
-          >
-            <input className="input" type="email" placeholder="Email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <input className="input" type="password" placeholder="Password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-            <button className="btn-primary w-full" disabled={busy}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />} Sign in
-            </button>
-          </form>
-        </div>
+        </Card>
       </div>
     );
   }

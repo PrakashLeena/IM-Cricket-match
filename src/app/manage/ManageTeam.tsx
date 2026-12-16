@@ -1,15 +1,24 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
-import Link from "next/link";
-import { Loader2, LogOut, Mail, Shield } from "lucide-react";
+import { LogOut, Mail, Shield } from "lucide-react";
 import { signInWithPopup, signOut } from "firebase/auth";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Card } from "@astryxdesign/core/Card";
+import { Text } from "@astryxdesign/core/Text";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Divider } from "@astryxdesign/core/Divider";
 import { api } from "@/lib/client";
 import { firebaseAuth, firebaseConfigured, googleProvider } from "@/lib/firebase/client";
 import type { TeamJSON } from "@/lib/types";
 import { Alert, OtpInput } from "@/components/forms/SquadEditor";
 import { TeamEditor, type TeamPatch } from "@/components/forms/TeamEditor";
 import { EmptyState } from "@/components/match/MatchCard";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Session = { kind: "otp"; token: string } | { kind: "google" };
 
@@ -31,6 +40,12 @@ function storeToken(token: string | null) {
   else sessionStorage.removeItem(STORAGE_KEY);
   listeners.forEach((l) => l());
 }
+
+const GoogleMark = () => (
+  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z" />
+  </svg>
+);
 
 export function ManageTeam() {
   const stored = useSyncExternalStore(subscribe, () => sessionStorage.getItem(STORAGE_KEY), () => null);
@@ -56,43 +71,37 @@ export function ManageTeam() {
   const teams = data?.teams ?? null;
   const setTeams = (fn: (t: TeamJSON[]) => TeamJSON[]) => mutate((d) => (d ? { ...d, teams: fn(d.teams) } : d), { revalidate: false });
 
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
+  async function run(fn: () => Promise<void>) {
     setBusy(true);
     setError("");
     try {
+      await fn();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const sendCode = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    return run(async () => {
       await api("/api/manage/send-otp", { method: "POST", body: { email } });
       setStage("code");
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verify(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
+    });
+  };
+  const verify = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    return run(async () => {
       const r = await api<{ manageToken: string }>("/api/manage/verify", { method: "POST", body: { email, code } });
       storeToken(r.manageToken);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function google() {
-    setError("");
-    try {
+    });
+  };
+  const google = () =>
+    run(async () => {
       await signInWithPopup(firebaseAuth(), googleProvider());
       setGoogle(true);
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
+    });
 
   function logout() {
     storeToken(null);
@@ -104,81 +113,65 @@ export function ManageTeam() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-md space-y-5">
-        <div>
-          <h1 className="display text-3xl font-bold uppercase">Manage your team</h1>
-          <p className="text-sm text-muted">Verify the captain email you registered with to edit players or delete the team.</p>
-        </div>
+      <div className="mx-auto flex max-w-md flex-col gap-6">
+        <PageHeader eyebrow="Captains" title="Manage your team" description="Verify the captain email you registered with to edit players or delete the team." />
         {error && <Alert>{error}</Alert>}
-        <div className="card space-y-4 p-5">
-          {stage === "email" ? (
-            <form onSubmit={sendCode} className="space-y-3">
-              <label className="label">Captain email</label>
-              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-              <button className="btn-primary w-full" disabled={busy}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Email me a code
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={verify} className="space-y-3">
-              <p className="text-sm">
-                Enter the code sent to <b>{email}</b>
-              </p>
-              <OtpInput value={code} onChange={setCode} disabled={busy} />
-              <button className="btn-primary w-full" disabled={busy || code.length !== 6}>
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} Verify
-              </button>
-              <button type="button" className="w-full text-sm font-semibold text-muted" onClick={() => setStage("email")}>
-                Use a different email
-              </button>
-            </form>
-          )}
-          {firebaseConfigured && (
-            <>
-              <div className="flex items-center gap-3 text-xs text-muted">
-                <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-              </div>
-              <button className="btn-ghost w-full" onClick={google}>
-                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
-                  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.6 6.7 2.6 12s4.2 9.5 9.4 9.5c5.4 0 9-3.8 9-9.2 0-.6-.1-1.1-.2-1.6H12z" />
-                </svg>
-                Continue with Google
-              </button>
-            </>
-          )}
-        </div>
-        <p className="text-center text-sm text-muted">
-          Not registered yet?{" "}
-          <Link href="/register" className="font-semibold text-pitch-600 dark:text-flood">
-            Register a team
-          </Link>
-        </p>
+        <Card padding={5} className="glass animate-fade-up">
+          <div className="flex flex-col gap-4">
+            {stage === "email" ? (
+              <form onSubmit={sendCode} className="flex flex-col gap-4">
+                <TextInput label="Captain email" type="email" isRequired value={email} onChange={setEmail} autoComplete="email" inputMode="email" startIcon={<Icon icon={Mail} />} />
+                <Button type="submit" label="Email me a code" variant="primary" width="100%" isLoading={busy} />
+              </form>
+            ) : (
+              <form onSubmit={verify} className="flex flex-col gap-4">
+                <Text>
+                  Enter the code sent to <b>{email}</b>
+                </Text>
+                <OtpInput value={code} onChange={setCode} disabled={busy} />
+                <Button type="submit" label="Verify" variant="primary" width="100%" isLoading={busy} isDisabled={code.length !== 6} />
+                <Button label="Use a different email" variant="ghost" width="100%" onClick={() => setStage("email")} />
+              </form>
+            )}
+            {firebaseConfigured && (
+              <>
+                <div className="flex items-center gap-3">
+                  <span className="flex-1"><Divider /></span>
+                  <Text type="supporting" color="secondary">or</Text>
+                  <span className="flex-1"><Divider /></span>
+                </div>
+                <Button label="Continue with Google" variant="secondary" width="100%" icon={<GoogleMark />} onClick={google} />
+              </>
+            )}
+          </div>
+        </Card>
+        <Text color="secondary" justify="center" display="block">
+          Not registered yet? <a href="/register" className="font-semibold text-accent">Register a team</a>
+        </Text>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="display text-3xl font-bold uppercase">Your teams</h1>
-          <p className="text-sm text-muted">Signed in as {data?.email ?? email}</p>
-        </div>
-        <button className="btn-ghost" onClick={logout}>
-          <LogOut className="h-4 w-4" /> Sign out
-        </button>
-      </div>
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <PageHeader
+        eyebrow="Captain area"
+        title="Your teams"
+        description={`Signed in as ${data?.email ?? email}`}
+        actions={<Button label="Sign out" variant="secondary" icon={<Icon icon={LogOut} />} onClick={logout} />}
+      />
       {notice && <Alert kind="success">{notice}</Alert>}
+      {error && <Alert>{error}</Alert>}
       {!teams ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted" />
+        <span className="grid place-items-center py-10"><Spinner size="lg" /></span>
       ) : !teams.length ? (
         <EmptyState icon={Shield} title="No teams linked to this email" />
       ) : (
         teams.map((t) => (
-          <div key={t._id} className="card p-4 sm:p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold">{t.name}</h2>
-              <span className="chip bg-surface-2 capitalize text-muted">{t.status}</span>
+          <Card key={t._id} padding={5} className="glass animate-fade-up">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <Heading level={2}>{t.name}</Heading>
+              <Badge variant={t.status === "approved" ? "success" : t.status === "pending" ? "warning" : "error"} label={t.status} />
             </div>
             <TeamEditor
               team={t}
@@ -194,7 +187,7 @@ export function ManageTeam() {
                 setNotice(`${t.name} was deleted.`);
               }}
             />
-          </div>
+          </Card>
         ))
       )}
     </div>
