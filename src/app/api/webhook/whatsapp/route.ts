@@ -78,8 +78,11 @@ async function sendWhatsApp(to: string, body: string) {
     );
     return;
   }
+  const t0 = Date.now();
+  console.log(`[whatsapp] sending reply to ${to}`);
   try {
     const res = await fetch(`${GRAPH}/${id}/messages`, {
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -92,14 +95,15 @@ async function sendWhatsApp(to: string, body: string) {
         text: { preview_url: false, body: body.slice(0, 4000) },
       }),
     });
-    if (!res.ok)
+    if (res.ok) console.log(`[whatsapp] reply sent in ${Date.now() - t0}ms`);
+    else
       console.error(
-        "[whatsapp] send failed",
+        `[whatsapp] send failed in ${Date.now() - t0}ms`,
         res.status,
         await res.text().catch(() => ""),
       );
   } catch (err) {
-    console.error("[whatsapp] send failed", err);
+    console.error(`[whatsapp] send failed after ${Date.now() - t0}ms`, err instanceof Error ? err.message : err);
   }
 }
 
@@ -151,7 +155,7 @@ async function handle(msg: IncomingMessage) {
       {
         extraSystem: WHATSAPP_RULES,
         excludeTools: BLOCKED_TOOLS,
-        maxSteps: 10,
+        maxSteps: 5,
       },
     );
     await sendWhatsApp(from, reply);
