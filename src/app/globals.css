@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+
+  /* Brand: pitch green + floodlight lime + ball red */
+  --color-pitch-50: #ecfdf5;
+  --color-pitch-100: #d1fae5;
+  --color-pitch-400: #34d399;
+  --color-pitch-500: #10b981;
+  --color-pitch-600: #059669;
+  --color-pitch-700: #047857;
+  --color-pitch-900: #064e3b;
+  --color-flood: #c6f432;
+  --color-ball: #ef4444;
+
+  --color-ink-950: #060b16;
+  --color-ink-900: #0b1324;
+  --color-ink-850: #0f1a2f;
+  --color-ink-800: #15223b;
+  --color-ink-700: #1f2f4d;
+}
+
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --border: #e3e8ef;
+  --text: #0b1324;
+  --muted: #5b6b82;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #060b16;
+  --surface: #0d1628;
+  --surface-2: #111d33;
+  --border: #1c2a44;
+  --text: #e8eef8;
+  --muted: #8796b0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(15,23,42,.04)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-pitch-600 text-white hover:bg-pitch-700;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface hover:bg-surface-2;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted focus:border-pitch-500 focus:ring-2 focus:ring-pitch-500/20;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide;
+}
+@utility display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* Live pulse */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+.live-dot {
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+
+/* Hide scrollbar on horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Safe area for the bottom nav on phones */
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 4.5rem); }
+@media (min-width: 768px) { .pb-safe { padding-bottom: 0; } }
