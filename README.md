@@ -96,11 +96,58 @@ src/
 3. Go to **Authentication → Settings → Authorized domains** and add your Vercel domain, e.g. `im-cricket.vercel.app`.
 4. Put the organiser emails in `ADMIN_EMAILS`. Accounts that use email/password must have a verified email.
 
-### SMTP
-- **Gmail:** turn on 2-Step Verification, create an **App Password**, and use it as `SMTP_PASS`.
-- **Zoho:** use `smtp.zoho.com` (or `smtp.zoho.in`) on port 465 with an app-specific password.
-- The email logo comes from `EMAIL_LOGO_URL`, falling back to `APP_URL/logo.png`, and is shown on a white tile. A value that points at the old black `logo.jpeg` is ignored. Email clients need a public URL, so set `APP_URL` to your live domain.
-- Captains can register with **any valid email address**: Gmail, university or personal. There is no domain restriction.
+### Email & SMTP Configuration Guide
+The app emails a 6-digit code (OTP) when a captain registers or manages a team. It sends mail through any SMTP account. Pick **one** of the options below.
+
+#### Option A: Gmail (easiest)
+1. Sign in to the Gmail account that should send the codes.
+2. Open **Google Account → Security** (https://myaccount.google.com/security) and turn on **2-Step Verification**. App Passwords only appear once this is on.
+3. Open **App passwords** (https://myaccount.google.com/apppasswords), type a name such as `IM MATCH`, and click **Create**.
+4. Google shows a 16-character password like `abcd efgh ijkl mnop`. Copy it **without the spaces**. You won't see it again. This is `SMTP_PASS`; your normal Gmail password will **not** work.
+5. Put these in `.env` (local) and in **Vercel → Project → Settings → Environment Variables** (live):
+   ```env
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=yourname@gmail.com
+   SMTP_PASS=abcdefghijklmnop
+   SMTP_FROM="IM MATCH 2026 <yourname@gmail.com>"
+   ```
+   To use port 587 instead, set `SMTP_PORT=587` and `SMTP_SECURE=false` (STARTTLS).
+6. Gmail sends at most about 500 emails a day from a free account, which is plenty for a tournament.
+
+#### Option B: Zoho Mail
+1. Create a Zoho Mail account (a free plan works, including one on your own domain).
+2. In Zoho, open **My Account → Security → App Passwords**, generate one for `IM MATCH`, and copy it. If 2-factor login is off, you can use the account password, but an app password is safer.
+3. Make sure **IMAP/SMTP access** is enabled under **Mail Settings → Mail Accounts**.
+4. Set:
+   ```env
+   SMTP_HOST=smtp.zoho.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=you@yourdomain.com
+   SMTP_PASS=your-zoho-app-password
+   SMTP_FROM="IM MATCH 2026 <you@yourdomain.com>"
+   ```
+   Accounts in the India data centre use `smtp.zoho.in`, and EU accounts use `smtp.zoho.eu`. `SMTP_FROM` must use the same address as `SMTP_USER`, or Zoho rejects the email.
+
+#### Logo and test mode
+```env
+# Logo at the top of every email (hosted on GitHub, so email clients can load it)
+EMAIL_LOGO_URL=https://raw.githubusercontent.com/PrakashLeena/IM-Cricket-match/main/public/logo.png
+# true = print emails and OTP codes in the terminal instead of sending them (local testing only)
+EMAIL_DEV_LOG=false
+```
+- `EMAIL_LOGO_URL` must be a public `https` link to a PNG. If it's empty, the app uses `APP_URL/logo.png`. A link ending in `logo.jpeg` (the old black logo) is ignored. The logo always sits on a white tile.
+- Captains can register with **any valid email address**: Gmail, university or personal.
+
+#### Check that it works
+1. Run `npm run dev`, open `/register`, fill in a team and enter your own email.
+2. The code should arrive within a minute. Check Spam the first time and mark it "Not spam".
+3. If nothing arrives, the server terminal shows the SMTP error:
+   - `Invalid login` / `535`: wrong `SMTP_USER` or `SMTP_PASS` (for Gmail, use the App Password).
+   - `Greeting never received` / timeout: the port and `SMTP_SECURE` don't match (465 needs `true`, 587 needs `false`).
+4. After changing variables on Vercel, **redeploy** so the new values are used.
 
 ### Secrets
 ```bash
