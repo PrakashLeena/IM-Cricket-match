@@ -21,7 +21,7 @@ export function Footer() {
             <p className="text-title-md font-semibold text-tournament-gold">{site.name}</p>
             <p className="mt-1 text-body-sm text-neutral-300">{site.organiser}</p>
           </div>
-          <OfficialLogos />
+          <OfficialLogos bare className="gap-5" />
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
           {LINKS.map((l) => (

@@ -12,12 +12,16 @@ export function BrandLogo({ size = 40, className, priority }: { size?: number; c
 }
 
 /** IMSSA, MIT | IT and University of Kelaniya logos, each on a white tile. */
-export function OfficialLogos({ className }: { className?: string }) {
+/** `bare` drops the white tiles, for dark backgrounds such as the footer (all three PNGs are transparent). */
+export function OfficialLogos({ className, bare = false }: { className?: string; bare?: boolean }) {
   return (
     <ul className={cn("flex flex-wrap items-center gap-3", className)} aria-label="Official partners">
       {site.officialLogos.map((l) => (
-        <li key={l.src} title={l.title} className="logo-tile grid h-14 place-items-center px-2.5 py-2 transition-transform duration-150 hover:-translate-y-0.5">
-          <Image src={l.src} alt={`${l.label} logo`} width={l.width} height={l.height} className="h-10 w-auto max-w-[120px] object-contain" />
+        <li key={l.src} title={l.title} className={cn(
+            "grid h-14 place-items-center transition-transform duration-150 hover:-translate-y-0.5",
+            bare ? "px-1" : "logo-tile px-2.5 py-2",
+          )}>
+          <Image src={l.src} alt={`${l.label} logo`} width={l.width} height={l.height} className={cn("w-auto object-contain", bare ? "h-12 max-w-[140px]" : "h-10 max-w-[120px]")} />
         </li>
       ))}
     </ul>
