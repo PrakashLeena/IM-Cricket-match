@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Mail, RotateCw, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/client";
@@ -7,14 +7,16 @@ import { cn } from "@/lib/cn";
 import type { TeamJSON } from "@/lib/types";
 import { OtpInput, SquadEditor, emptyPlayer, type PlayerDraft } from "@/components/forms/SquadEditor";
 import { Alert, Button, Card, Field, Input, PageTitle, Pill } from "@/components/ui/stitch";
+import { TeamEditor, type TeamPatch } from "@/components/forms/TeamEditor";
 
 type Step = 1 | 2 | 3;
 const STEPS = ["Team details", "Verify email", "Done"];
+const EDIT_STEPS = ["Your email", "Verify email", "Edit team"];
 
-function StepPills({ step }: { step: Step }) {
+function StepPills({ step, labels = STEPS }: { step: Step; labels?: string[] }) {
   return (
     <ol className="mt-2 grid grid-cols-3 gap-2" aria-label="Registration progress">
-      {STEPS.map((label, i) => {
+      {labels.map((label, i) => {
         const n = (i + 1) as Step;
         const active = n === step;
         const done = n < step;
@@ -52,6 +54,9 @@ export function RegisterForm() {
   const [error, setError] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const [team, setTeam] = useState<TeamJSON | null>(null);
+  const [token, setToken] = useState("");
+  const [editMode, setEditMode] = useState(false); // email already owns a team -> OTP unlocks the editor
+  const [owned, setOwned] = useState<TeamJSON[] | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -71,7 +76,9 @@ export function RegisterForm() {
     setBusy(true);
     setError("");
     try {
-      const r = await api<{ resendAfterSeconds: number }>("/api/register/send-otp", { method: "POST", body: payload() });
+      const body = editMode ? { email: form.email.trim().toLowerCase(), editOnly: true } : payload();
+      const r = await api<{ resendAfterSeconds: number; existing?: boolean }>("/api/register/send-otp", { method: "POST", body });
+      if (r.existing) setEditMode(true);
       setStep(2);
       setCode("");
       setCooldown(r.resendAfterSeconds);
@@ -87,15 +94,28 @@ export function RegisterForm() {
     setBusy(true);
     setError("");
     try {
-      const r = await api<{ team: TeamJSON; manageToken: string }>("/api/register/verify", { method: "POST", body: { email: form.email.trim().toLowerCase(), code } });
+      const r = await api<{ existing: boolean; team?: TeamJSON; teams?: TeamJSON[]; manageToken: string }>("/api/register/verify", { method: "POST", body: { email: form.email.trim().toLowerCase(), code } });
       sessionStorage.setItem("manageToken", r.manageToken);
-      setTeam(r.team);
+      setToken(r.manageToken);
+      if (r.existing && r.teams) setOwned(r.teams);
+      else setTeam(r.team ?? null);
       setStep(3);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveTeam(id: string, p: TeamPatch) {
+    const { status: _s, ...patch } = p;
+    void _s;
+    const r = await api<{ team: TeamJSON }>(`/api/manage/teams/${id}`, { method: "PATCH", token, body: patch });
+    setOwned((ts) => (ts ? ts.map((x) => (x._id === id ? r.team : x)) : ts));
+  }
+  async function removeTeam(id: string) {
+    await api(`/api/manage/teams/${id}`, { method: "DELETE", token });
+    setOwned((ts) => (ts ? ts.filter((x) => x._id !== id) : ts));
   }
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: k === "shortName" ? e.target.value.slice(0, 5) : e.target.value });
@@ -117,12 +137,26 @@ export function RegisterForm() {
           title="Register Your Team"
           subtitle="We'll email a 6-digit code to verify the captain before your team is saved."
         />
-        <StepPills step={step} />
+        <StepPills step={step} labels={editMode ? EDIT_STEPS : STEPS} />
       </div>
 
       {error && <Alert>{error}</Alert>}
 
-      {step === 1 && (
+      {step === 1 && editMode && (
+        <Card className="mx-auto flex w-full max-w-lg animate-surface-enter flex-col gap-4 p-6">
+          <form onSubmit={sendOtp} className="flex flex-col gap-4">
+            <h2 className="font-headline text-headline-md text-royal-blue">Edit your team</h2>
+            <p className="text-body-md text-muted">Enter the captain email you registered with. We will send a code, then show your team ready to edit.</p>
+            <Field label="Captain email" required>
+              <Input required type="email" inputMode="email" autoComplete="email" placeholder="yourname@gmail.com" value={form.email} onChange={set("email")} />
+            </Field>
+            <Button type="submit" size="lg" block loading={busy} icon={<Mail className="h-4 w-4" />}>Send verification code</Button>
+            <Button variant="ghost" onClick={() => { setEditMode(false); setError(""); }}>Register a new team instead</Button>
+          </form>
+        </Card>
+      )}
+
+      {step === 1 && !editMode && (
         <form onSubmit={sendOtp} className="flex animate-surface-enter flex-col gap-6">
           <Card className={section}>
             <h2 className={h2}>Team</h2>
@@ -155,7 +189,10 @@ export function RegisterForm() {
             <SquadEditor players={players} onChange={setPlayers} />
           </Card>
 
-          <div className="flex justify-end">
+          <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+            <button type="button" onClick={() => { setEditMode(true); setError(""); }} className="text-body-md font-semibold text-royal-blue hover:text-sky-blue">
+              Already registered? Edit your team
+            </button>
             <Button type="submit" size="lg" loading={busy} icon={<Mail className="h-4 w-4" />} className="w-full md:w-auto">
               Send verification code
             </Button>
@@ -179,7 +216,7 @@ export function RegisterForm() {
             </div>
             <OtpInput value={code} onChange={setCode} disabled={busy} />
             <Button type="submit" size="lg" block loading={busy} disabled={code.length !== 6}>
-              Verify &amp; register
+              {editMode ? "Verify & edit team" : "Verify & register"}
             </Button>
             <div className="flex justify-between gap-2">
               <Button variant="ghost" size="sm" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => setStep(1)}>
@@ -193,7 +230,20 @@ export function RegisterForm() {
         </Card>
       )}
 
-      {step === 3 && team && (
+      {step === 3 && editMode && owned && (
+        <div className="flex animate-surface-enter flex-col gap-6">
+          <Alert kind="success">Email verified. Update your team below and save.</Alert>
+          {owned.length === 0 && <Alert kind="info">Your team has been deleted. You can register again anytime.</Alert>}
+          {owned.map((t) => (
+            <Card key={t._id} className="flex flex-col gap-4 p-6">
+              <h2 className="border-b border-outline pb-1 font-headline text-headline-md text-royal-blue">Edit {t.name}</h2>
+              <TeamEditor team={t} onSave={(p) => saveTeam(t._id, p)} onDelete={() => removeTeam(t._id)} />
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {step === 3 && !editMode && team && (
         <Card className="flex animate-surface-enter flex-col items-center gap-3 p-8 text-center">
           <span className="grid h-16 w-16 animate-score-pop place-items-center rounded-full bg-turf-tint text-turf-green">
             <CheckCircle2 className="h-9 w-9" />
@@ -214,3 +264,4 @@ export function RegisterForm() {
     </div>
   );
 }
+

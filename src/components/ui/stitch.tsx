@@ -12,7 +12,7 @@ import type { MatchStatus } from "@/lib/site";
 
 export function Card({ className, children, as: Tag = "section", ...rest }: React.HTMLAttributes<HTMLElement> & { as?: "section" | "article" | "div" }) {
   return (
-    <Tag className={cn("rounded-xl border border-outline bg-card shadow-sm", className)} {...rest}>
+    <Tag className={cn("rounded-xl border border-outline bg-card shadow-[0_1px_2px_rgba(11,44,107,0.05)]", className)} {...rest}>
       {children}
     </Tag>
   );
@@ -21,7 +21,7 @@ export function Card({ className, children, as: Tag = "section", ...rest }: Reac
 export function PageTitle({ title, subtitle, eyebrow, actions }: { title: string; subtitle?: React.ReactNode; eyebrow?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="flex animate-surface-enter flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1 border-l-4 border-tournament-gold pl-3">
         {eyebrow && <div className="flex flex-wrap items-center gap-2">{eyebrow}</div>}
         <h1 className="font-headline text-display-sm text-royal-blue md:text-display-lg">{title}</h1>
         {subtitle && <p className="text-body-md text-muted">{subtitle}</p>}
@@ -197,7 +197,7 @@ export function Segmented<T extends string>({ value, onChange, items, label, cla
 /** Underline tabs (scorecard sections). */
 export function UnderlineTabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { value: T; label: React.ReactNode }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex items-center gap-6 overflow-x-auto border-b border-outline px-4 no-scrollbar md:px-6">
+    <div role="tablist" aria-label={label} className="sticky top-14 z-20 flex items-center justify-around gap-2 overflow-x-auto border-b border-outline bg-card px-3 no-scrollbar md:static md:justify-start md:gap-6 md:px-6">
       {items.map((it) => {
         const active = it.value === value;
         return (
@@ -208,7 +208,7 @@ export function UnderlineTabs<T extends string>({ value, onChange, items, label 
             aria-selected={active}
             onClick={() => onChange(it.value)}
             className={cn(
-              "whitespace-nowrap border-b-2 py-3.5 text-label-lg font-semibold transition-colors duration-[120ms]",
+              "whitespace-nowrap border-b-2 py-2.5 text-label-lg md:py-3.5 font-semibold transition-colors duration-[120ms]",
               active ? "border-royal-blue text-royal-blue" : "border-transparent text-muted hover:text-royal-blue"
             )}
           >

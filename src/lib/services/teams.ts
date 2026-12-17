@@ -93,3 +93,8 @@ export async function deleteTeam(id: string, opts: { force?: boolean } = {}) {
   if (!r) throw new HttpError(404, "Team not found");
   return { deleted: true, name: r.name };
 }
+
+export async function findTeamsByEmail(email: string) {
+  await dbConnect();
+  return Team.find({ email: email.trim().toLowerCase() }).sort({ createdAt: 1 }).lean<TeamDoc[]>();
+}

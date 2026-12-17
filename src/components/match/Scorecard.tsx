@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 import { BallChip, Card, Segmented, TeamBadge, UnderlineTabs } from "@/components/ui/stitch";
 
-const th = "px-2 py-2.5 text-right text-label-sm font-semibold uppercase text-muted";
-const td = "px-2 py-3 text-right nums";
+const th = "px-1.5 py-2 text-right md:px-2 md:py-2.5 text-label-sm font-semibold uppercase text-muted";
+const td = "px-1.5 py-2 text-right text-body-md nums md:px-2 md:py-3";
 
 /* ---------------------------------------------------------------- summary card */
 
@@ -27,8 +27,8 @@ function TeamTile({ m, id, active, alt }: { m: MatchJSON; id: string; active: bo
         ? `Chasing ${last.target} • 2nd Innings`
         : "Batting • 1st Innings";
   return (
-    <div className={cn("flex items-center justify-between gap-4 rounded-xl border p-4 md:col-span-5", active ? "border-primary-border bg-primary-tint" : "border-outline bg-subtle")}>
-      <div className="flex min-w-0 items-center gap-4">
+    <div className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 md:col-span-5 md:gap-4 md:p-4", active ? "border-primary-border bg-primary-tint" : "border-outline bg-subtle")}>
+      <div className="flex min-w-0 items-center gap-2.5 md:gap-4">
         <TeamBadge name={info?.name ?? "Team"} short={info?.shortName} alt={alt} />
         <div className="min-w-0">
           <div className="flex items-center gap-1">
@@ -75,15 +75,15 @@ export function MatchSummaryCard({ m }: { m: MatchJSON }) {
 
   return (
     <Card aria-label="Match summary" className="animate-surface-enter overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-royal-blue px-6 py-3 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 bg-royal-blue px-3 py-2 text-white md:px-6 md:py-3">
         <span className="text-label-lg font-semibold text-tournament-gold">
           {site.shortName} • {m.title} • {m.oversPerInnings} Overs
         </span>
         <span className="text-body-sm text-primary-border">{right}</span>
       </div>
-      <div className="grid grid-cols-1 items-center gap-6 p-6 md:grid-cols-12">
+      <div className="grid grid-cols-1 items-center gap-2 p-2.5 md:grid-cols-12 md:gap-6 md:p-6">
         <TeamTile m={m} id={batting} active={!finished || m.winner === batting} />
-        <div className="flex items-center justify-around gap-2 py-2 text-center md:col-span-2 md:flex-col md:justify-center">
+        <div className="flex items-center justify-around gap-2 py-0 text-center md:col-span-2 md:py-2 md:flex-col md:justify-center">
           {inn ? (
             <>
               <span className="rounded-full border border-outline bg-subtle px-3 py-1">
@@ -103,8 +103,8 @@ export function MatchSummaryCard({ m }: { m: MatchJSON }) {
         </div>
         <TeamTile m={m} id={other} active={finished && m.winner === other} alt />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline bg-subtle px-6 py-2.5">
-        <p className={cn("text-title-md font-semibold", finished ? "text-royal-blue" : "text-turf-text")}>{banner}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-outline bg-subtle px-3 py-2 md:px-6 md:py-2.5">
+        <p className={cn("text-body-md font-semibold md:text-title-md", finished ? "text-royal-blue" : "text-turf-text")}>{banner}</p>
         {inn && !inn.completed && (
           <div className="flex items-center gap-1.5 nums">
             <span className="mr-1 text-label-sm font-semibold uppercase text-muted">This over:</span>
@@ -131,15 +131,15 @@ function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
         </span>
       </div>
       <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
-        <table className="w-full min-w-[480px] border-collapse text-left">
+        <table className="w-full min-w-[320px] md:min-w-[480px] border-collapse text-left">
           <thead>
             <tr className="border-b border-outline bg-subtle">
-              <th className="px-4 py-2.5 text-label-sm font-semibold uppercase text-muted">Batsman</th>
+              <th className="px-3 py-2 text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Batsman</th>
               <th className={th}>R</th>
               <th className={th}>B</th>
-              <th className={th}>4s</th>
-              <th className={th}>6s</th>
-              <th className={cn(th, "pr-4")}>SR</th>
+              <th className={cn(th, "hidden sm:table-cell")}>4s</th>
+              <th className={cn(th, "hidden sm:table-cell")}>6s</th>
+              <th className={cn(th, "pr-3 md:pr-4")}>SR</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline">
@@ -148,7 +148,7 @@ function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
               const atCrease = striker || b.name === inn.nonStriker;
               return (
                 <tr key={b.name} className={striker ? "bg-primary-tint" : "bg-card"}>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2 md:px-4 md:py-3">
                     <div className="flex items-center gap-1">
                       <span className={cn("text-title-md font-semibold", atCrease ? "text-royal-blue" : "text-ink")}>
                         {b.name}
@@ -160,9 +160,9 @@ function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
                   </td>
                   <td className={cn(td, "text-title-md font-semibold")}>{b.runs}</td>
                   <td className={cn(td, "text-muted")}>{b.balls}</td>
-                  <td className={cn(td, b.fours ? "font-semibold text-turf-text" : "text-muted")}>{b.fours}</td>
-                  <td className={cn(td, b.sixes ? "font-semibold text-turf-text" : "text-muted")}>{b.sixes}</td>
-                  <td className={cn(td, "pr-4")}>{b.strikeRate.toFixed(2)}</td>
+                  <td className={cn(td, "hidden sm:table-cell", b.fours ? "font-semibold text-turf-text" : "text-muted")}>{b.fours}</td>
+                  <td className={cn(td, "hidden sm:table-cell", b.sixes ? "font-semibold text-turf-text" : "text-muted")}>{b.sixes}</td>
+                  <td className={cn(td, "pr-3 md:pr-4")}>{b.strikeRate.toFixed(2)}</td>
                 </tr>
               );
             })}
@@ -205,17 +205,17 @@ function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
         <h3 className="text-title-lg font-semibold text-royal-blue">{teamName(m, inn.bowlingTeam)} Bowling</h3>
       </div>
       <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
-        <table className="w-full min-w-[480px] border-collapse text-left">
+        <table className="w-full min-w-[320px] md:min-w-[480px] border-collapse text-left">
           <thead>
             <tr className="border-b border-outline bg-subtle">
-              <th className="px-4 py-2.5 text-label-sm font-semibold uppercase text-muted">Bowler</th>
+              <th className="px-3 py-2 text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Bowler</th>
               <th className={th}>O</th>
               <th className={th}>M</th>
               <th className={th}>R</th>
               <th className={th}>W</th>
-              <th className={th}>Wd</th>
-              <th className={th}>Nb</th>
-              <th className={cn(th, "pr-4")}>Econ</th>
+              <th className={cn(th, "hidden sm:table-cell")}>Wd</th>
+              <th className={cn(th, "hidden sm:table-cell")}>Nb</th>
+              <th className={cn(th, "pr-3 md:pr-4")}>Econ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline">
@@ -230,7 +230,7 @@ function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
               const now = b.name === inn.currentBowler;
               return (
                 <tr key={b.name} className={now ? "bg-primary-tint" : "bg-card"}>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2 md:px-4 md:py-3">
                     <span className={cn("text-title-md font-semibold", now ? "text-royal-blue" : "text-ink")}>{b.name}</span>
                     {now && <span className="ml-1 rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold">Bowling</span>}
                   </td>
@@ -238,9 +238,9 @@ function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
                   <td className={cn(td, "text-muted")}>{b.maidens}</td>
                   <td className={td}>{b.runs}</td>
                   <td className={cn(td, "text-title-md font-semibold", b.wickets ? "text-royal-blue" : "")}>{b.wickets}</td>
-                  <td className={cn(td, "text-muted")}>{b.wides}</td>
-                  <td className={cn(td, "text-muted")}>{b.noBalls}</td>
-                  <td className={cn(td, "pr-4")}>{b.economy.toFixed(2)}</td>
+                  <td className={cn(td, "hidden text-muted sm:table-cell")}>{b.wides}</td>
+                  <td className={cn(td, "hidden text-muted sm:table-cell")}>{b.noBalls}</td>
+                  <td className={cn(td, "pr-3 md:pr-4")}>{b.economy.toFixed(2)}</td>
                 </tr>
               );
             })}
@@ -388,7 +388,7 @@ export function MatchTabs({ m }: { m: MatchJSON }) {
           { value: "summary", label: "Summary" },
         ]}
       />
-      <div key={tab} className="flex animate-surface-enter flex-col gap-6 p-4 md:p-6">
+      <div key={tab} className="flex animate-surface-enter flex-col gap-4 p-3 md:gap-6 md:p-6">
         {tab === "scorecard" &&
           (inn ? (
             <>

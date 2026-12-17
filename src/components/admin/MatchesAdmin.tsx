@@ -132,7 +132,7 @@ function MatchForm({ teams, match, onDone }: { teams: TeamJSON[]; match?: MatchJ
 
 export function MatchesAdmin() {
   const { call } = useAdmin();
-  const { data, mutate, isLoading } = useMatches();
+  const { data, mutate, isLoading } = useMatches(undefined, { fresh: true });
   const { data: teamData } = useSWR(["admin-teams"], () => call<{ teams: TeamJSON[] }>("/api/admin/teams"));
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const [toDelete, setToDelete] = useState<MatchJSON | null>(null);

@@ -1,10 +1,10 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
 import { LogOut, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Alert, Button, Card, Field, Input } from "@/components/ui/stitch";
-import { api } from "@/lib/client";
+import { api, ApiError } from "@/lib/client";
 import { firebaseAuth, firebaseConfigured, googleProvider } from "@/lib/firebase/client";
 
 interface AdminCtx {
@@ -29,10 +29,16 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   const [form, setForm] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const uid = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (!firebaseConfigured) return;
     return onAuthStateChanged(firebaseAuth(), (u) => {
+      // Only react to a real sign-in / sign-out. Re-emissions for the same account must not
+      // reset the gate (that unmounted the whole panel mid-session).
+      if (uid.current === (u?.uid ?? null)) return;
+      uid.current = u?.uid ?? null;
       setUser(u);
       setState(null);
     });
@@ -40,20 +46,29 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     user
       .getIdToken()
       .then((token) => api<{ assistant: boolean }>("/api/admin/me", { token }))
-      .then((r) => setState({ ok: true, assistant: r.assistant }))
-      .catch((e) => setState({ ok: false, assistant: false, error: e.message }));
-  }, [user]);
+      .then((r) => !cancelled && setState({ ok: true, assistant: !!r.assistant }))
+      .catch((e) => {
+        if (cancelled) return;
+        const denied = e instanceof ApiError && (e.status === 401 || e.status === 403);
+        if (denied) setState({ ok: false, assistant: false, error: e.message });
+        else if (attempt < 4) setTimeout(() => !cancelled && setAttempt((a) => a + 1), 1500 * (attempt + 1)); // transient: retry quietly
+        else setState({ ok: false, assistant: false, error: "Couldn't reach the server. Check your connection and try again." });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, attempt]);
 
-  const call = useCallback(
-    async <T,>(url: string, init: { method?: string; body?: unknown } = {}) => {
-      const token = await firebaseAuth().currentUser?.getIdToken();
-      return api<T>(url, { ...init, token });
-    },
-    []
-  );
+  const call = useCallback(async <T,>(url: string, init: { method?: string; body?: unknown } = {}) => {
+    const current = firebaseAuth().currentUser;
+    if (!current) throw new Error("Your session ended. Please sign in again.");
+    const token = await current.getIdToken(); // refreshes automatically when expired
+    return api<T>(url, { ...init, token });
+  }, []);
   const logout = useCallback(() => void signOut(firebaseAuth()), []);
 
   if (!firebaseConfigured)

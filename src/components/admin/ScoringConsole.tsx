@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ExternalLink, Flag, Play, Square, Undo2, Wrench } from "lucide-react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { useMatch } from "@/lib/client";
+import { rememberMatch, trackWrite, useMatch } from "@/lib/client";
 import { cn } from "@/lib/cn";
 import { teamName } from "@/lib/cricket";
 import { DISMISSAL_KINDS, MATCH_STATUSES, type DismissalKind } from "@/lib/site";
@@ -67,7 +67,7 @@ function PlayerPicker({ label, value, options, onChange, disabled }: { label: st
 export function ScoringConsole() {
   const { id } = useParams<{ id: string }>();
   const { call } = useAdmin();
-  const { data, mutate, isLoading } = useMatch(id);
+  const { data, mutate, isLoading } = useMatch(id, { fresh: true });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [extra, setExtra] = useState<Extra>("none");
@@ -97,15 +97,15 @@ export function ScoringConsole() {
   }
   const act = (body: Record<string, unknown>) =>
     run(async () => {
-      const r = await call<{ match: MatchJSON }>(`/api/admin/matches/${id}/score`, { method: "POST", body });
-      mutate({ match: r.match }, { revalidate: false });
+      const r = await trackWrite(() => call<{ match: MatchJSON }>(`/api/admin/matches/${id}/score`, { method: "POST", body }));
+      mutate({ match: rememberMatch(r.match) }, { revalidate: false });
       navigator.vibrate?.(12);
       return true;
     });
   const patch = (body: Record<string, unknown>) =>
     run(async () => {
-      const r = await call<{ match: MatchJSON }>(`/api/admin/matches/${id}`, { method: "PATCH", body });
-      mutate({ match: r.match }, { revalidate: false });
+      const r = await trackWrite(() => call<{ match: MatchJSON }>(`/api/admin/matches/${id}`, { method: "PATCH", body }));
+      mutate({ match: rememberMatch(r.match) }, { revalidate: false });
       return true;
     });
 
