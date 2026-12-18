@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
 import { BallChip, Card, Segmented, TeamBadge, UnderlineTabs } from "@/components/ui/stitch";
 
-const th = "px-1.5 py-2 text-right md:px-2 md:py-2.5 text-label-sm font-semibold uppercase text-muted";
-const td = "px-1.5 py-2 text-right text-body-md nums md:px-2 md:py-3";
+const th = "w-9 px-1 py-2 text-right md:w-auto md:px-2 md:py-2.5 text-label-sm font-semibold uppercase text-muted";
+const td = "px-1 py-2 text-right text-body-md nums md:px-2 md:py-3";
 
 /* ---------------------------------------------------------------- summary card */
 
@@ -131,15 +131,15 @@ function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
         </span>
       </div>
       <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
-        <table className="w-full min-w-[320px] md:min-w-[480px] border-collapse text-left">
+        <table className="w-full table-fixed border-collapse text-left md:min-w-[480px] md:table-auto">
           <thead>
             <tr className="border-b border-outline bg-subtle">
-              <th className="px-3 py-2 text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Batsman</th>
+              <th className="w-auto px-3 py-2 text-left text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Batsman</th>
               <th className={th}>R</th>
               <th className={th}>B</th>
               <th className={cn(th, "hidden sm:table-cell")}>4s</th>
               <th className={cn(th, "hidden sm:table-cell")}>6s</th>
-              <th className={cn(th, "pr-3 md:pr-4")}>SR</th>
+              <th className={cn(th, "w-12 pr-2 md:pr-4")}>SR</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline">
@@ -154,9 +154,9 @@ function BattingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
                         {b.name}
                         {striker ? " *" : ""}
                       </span>
-                      {striker && <span className="rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold">Striker</span>}
+                      {striker && <span className="hidden rounded-sm bg-tournament-gold px-1.5 md:inline py-0.5 text-label-sm font-semibold text-on-gold">Striker</span>}
                     </div>
-                    <p className={cn("text-body-sm", b.isOut ? "text-muted" : "text-turf-text")}>{b.dismissal}</p>
+                    <p className={cn("truncate text-label-sm md:text-body-sm", b.isOut ? "text-muted" : "text-turf-text")}>{b.dismissal}</p>
                   </td>
                   <td className={cn(td, "text-title-md font-semibold")}>{b.runs}</td>
                   <td className={cn(td, "text-muted")}>{b.balls}</td>
@@ -205,17 +205,17 @@ function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
         <h3 className="text-title-lg font-semibold text-royal-blue">{teamName(m, inn.bowlingTeam)} Bowling</h3>
       </div>
       <div className="w-full overflow-x-auto rounded-xl border border-outline bg-card">
-        <table className="w-full min-w-[320px] md:min-w-[480px] border-collapse text-left">
+        <table className="w-full table-fixed border-collapse text-left md:min-w-[480px] md:table-auto">
           <thead>
             <tr className="border-b border-outline bg-subtle">
-              <th className="px-3 py-2 text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Bowler</th>
+              <th className="w-auto px-3 py-2 text-left text-label-sm font-semibold uppercase text-muted md:px-4 md:py-2.5">Bowler</th>
               <th className={th}>O</th>
               <th className={th}>M</th>
               <th className={th}>R</th>
               <th className={th}>W</th>
               <th className={cn(th, "hidden sm:table-cell")}>Wd</th>
               <th className={cn(th, "hidden sm:table-cell")}>Nb</th>
-              <th className={cn(th, "pr-3 md:pr-4")}>Econ</th>
+              <th className={cn(th, "w-12 pr-2 md:pr-4")}>Econ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline">
@@ -231,8 +231,8 @@ function BowlingTable({ m, inn }: { m: MatchJSON; inn: Innings }) {
               return (
                 <tr key={b.name} className={now ? "bg-primary-tint" : "bg-card"}>
                   <td className="px-3 py-2 md:px-4 md:py-3">
-                    <span className={cn("text-title-md font-semibold", now ? "text-royal-blue" : "text-ink")}>{b.name}</span>
-                    {now && <span className="ml-1 rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold">Bowling</span>}
+                    <span className={cn("block truncate text-body-md font-semibold md:inline md:text-title-md", now ? "text-royal-blue" : "text-ink")}>{b.name}</span>
+                    {now && <span className="ml-1 hidden rounded-sm bg-tournament-gold px-1.5 py-0.5 text-label-sm font-semibold text-on-gold md:inline">Bowling</span>}
                   </td>
                   <td className={td}>{b.overs}</td>
                   <td className={cn(td, "text-muted")}>{b.maidens}</td>
